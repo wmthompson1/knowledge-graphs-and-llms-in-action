@@ -8,7 +8,7 @@ This document explains how to safely clean up SQLMesh state and the local file-s
 
 **What `sqlmesh destroy` does**
 
-- Drops SQLMesh state tables from the configured state backend (by default the project state DB configured in `config.yaml`).
+- Drops SQLMesh state tables from the configured state backend (by default the project state DB configured in `config.py`).
   - Removes SQLMesh file-system cache (local artifacts, compiled snapshots, temporary files). Depending on your configuration, this may include files under the configured cache directory (commonly `.cache/`).
 - Leaves user data (for example your seed CSVs in `seeds/` or external `raw.*` tables) untouched.
 
@@ -21,7 +21,7 @@ Use `sqlmesh destroy` when you need to:
 
 How to run
 
-1. Open a terminal in your SQLMesh project directory (the folder with `config.yaml`) — for this repository, `Utilities/SQLMesh`.
+1. Open a terminal in your SQLMesh project directory (the folder with `config.py`) — for this repository, `Utilities/SQLMesh`.
 
 2. Optionally back up your state DB or local cache. Example: copy the DuckDB file or take a DB dump.
 

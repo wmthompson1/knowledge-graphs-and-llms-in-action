@@ -37,7 +37,7 @@ class SemanticSolder:
 
 # --- TEMPLATE USAGE ---
 if __name__ == "__main__":
-    # 1. Initialize Solder (automatically finds config.yaml in script directory)
+    # 1. Initialize Solder (automatically finds config.py in script directory)
     solder = SemanticSolder()
 
     # 2. Example: Query using physical table name (with version hash)

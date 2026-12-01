@@ -11,3 +11,17 @@ Confirmed the preferred GitHub fork pattern: retain the author’s repo as upstr
 forked from alenegro81/knowledge-graphs-and-llms-in-action
 
 I have made changes to the fork as I work through the book.
+
+## Shared Python environment
+
+Install the root orchestrator, SQLMesh, and related utilities into an existing
+Python 3.11+ virtual environment from the repository root:
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+The root `pyproject.toml` remains available for the Poetry-managed
+orchestrator; keep its shared dependency constraints aligned with
+`requirements.txt`. Chapter-specific requirements are for their separate
+examples.

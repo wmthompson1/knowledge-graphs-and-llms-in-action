@@ -24,9 +24,11 @@ A comprehensive SQL lineage analysis system for exploring dependencies, impact a
 ### 1. Installation
 
 ```bash
+python -m pip install -r requirements.txt
 cd Utilities/SQLMesh/analysis
-pip install -r requirements.txt
 ```
+
+Run the installation command from the repository root.
 
 ### 2. Extract Lineage
 
@@ -55,7 +57,6 @@ analysis/
 ├── config.yaml                 # Configuration file
 ├── README.md                   # This file
 ├── USAGE.md                    # Detailed usage guide
-├── requirements.txt            # Python dependencies
 │
 ├── lineage/                    # Lineage extraction
 │   ├── __init__.py

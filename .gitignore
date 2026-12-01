@@ -3,7 +3,9 @@
 chapters/ch03/librarian/mrp_ingest_artifacts/
 chapters/ch03/librarian/mrp_research_staging/
 chapters/ch03/librarian/anchors.db
-kb/
+/kb/*
+!/kb/ontology_pipeline/
+/kb/ontology_pipeline/state/
 chapters/ch03/agent/kb_pack.json
 *:Zone.Identifier
 

@@ -8,6 +8,13 @@ nor creates graph IDs. SQLMesh lineage covers the three views and their catalog
 snapshot; it does not automatically connect them to the external models or to
 Ontop mappings.
 
+The topology project uses the shared `Utilities/SQLMesh/db.db`, with its
+SQLMesh state isolated in the `sqlmesh_erp_topology` schema so its plans do not
+replace the main project's SQLMesh environments. Its development views must
+be materialized in that database before the alignment reader can use it.
+Applying a topology plan writes metadata to this shared, tracked database;
+do not replace or delete it when rebuilding the fixture.
+
 The generated [external declarations](external_models.yaml) cover all DDL
 tables, including tables without Ontop mappings. Regenerate and check them from
 the repository root after changing ERP DDL:
@@ -24,7 +31,7 @@ declaration as proof of equivalent storage or Unicode semantics.
 
 ## Disposable fixture
 
-Install the project's [requirements](../requirements.txt) into an existing
+Install the [root requirements](../../../requirements.txt) into an existing
 Python environment. The Microsoft driver also needs its platform runtime
 libraries, including `libltdl` on Linux. SQL Server 2022 and Docker are needed.
 The following commands accept the SQL Server container license, create only
@@ -133,3 +140,21 @@ The shared Ontop mapping covers only tables for which the ontology generator
 found a primary key; the snapshot's foreign-key metadata includes relationships
 from unmapped tables too. Neither this project nor synthetic Ontop testing
 proves real ERP schema parity, complete RDF behavior, or user-intent resolution.
+
+## Ontology alignment
+
+After materializing the `dev` models, inspect the metadata-only crosswalk:
+
+```sh
+python solder_alignment.py --metadata-db /absolute/path/to/Utilities/SQLMesh/db.db
+```
+
+The JSON output has `summary`, `requirement_evidence`, and `diagnostics`
+sections. It compares all mapping sources against the SQL Server catalog
+snapshot and loaded SQLMesh external types, verifies catalog foreign keys
+against the checked-in fixture DDL, and relates REQUIREMENT properties to the
+shared ontology. Unsupported or ambiguous input fails rather than producing
+partial evidence for mapping blocks, source SQL and the REQUIREMENT target.
+Other OBDA targets are not fully validated. No ERP source SQL is executed. See the
+[local knowledge loop](../../../kb/ontology_pipeline/README.md) for persistent
+module-scoped query identifiers and the stdio librarian MCP.

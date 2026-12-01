@@ -1,0 +1,110 @@
+@prefix erp: <http://example.com/erp#> .
+@prefix gov: <http://example.com/erp/governance#> .
+@prefix mosaic: <http://example.com/erp/mosaic#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.com/erp/mosaic/work-order> a owl:Ontology ;
+    rdfs:label "Work-order ontology mosaic" ;
+    rdfs:comment "Domain semantics supplied for the ERP work-order discriminator, separate from catalog foreign keys." .
+
+mosaic:EngineeringMaster a owl:Class ;
+    rdfs:label "Engineering master" ;
+    rdfs:subClassOf erp:WorkOrder ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            erp:WorkOrder
+            [ a owl:Restriction ; owl:onProperty erp:workOrder_type ; owl:hasValue "M"^^xsd:string ]
+        )
+    ] ;
+    owl:disjointWith mosaic:WorkOrder ;
+    mosaic:discriminatorProperty erp:workOrder_type ;
+    mosaic:discriminatorValue "M"^^xsd:string .
+
+mosaic:WorkOrder a owl:Class ;
+    rdfs:label "Work order (type W)" ;
+    rdfs:subClassOf erp:WorkOrder ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            erp:WorkOrder
+            [ a owl:Restriction ; owl:onProperty erp:workOrder_type ; owl:hasValue "W"^^xsd:string ]
+        )
+    ] ;
+    mosaic:discriminatorProperty erp:workOrder_type ;
+    mosaic:discriminatorValue "W"^^xsd:string .
+
+mosaic:discriminatorProperty a owl:AnnotationProperty .
+mosaic:discriminatorValue a owl:AnnotationProperty .
+mosaic:ConditionalJoinRule a owl:Class .
+mosaic:appliesToClass a owl:AnnotationProperty .
+mosaic:leftProperty a owl:AnnotationProperty .
+mosaic:rightClass a owl:AnnotationProperty .
+mosaic:rightProperty a owl:AnnotationProperty .
+mosaic:comparison a owl:AnnotationProperty .
+mosaic:EqualValues a owl:NamedIndividual .
+
+mosaic:EngineeringMasterPartIdentifier a mosaic:ConditionalJoinRule, owl:NamedIndividual ;
+    rdfs:label "Engineering-master part identifier" ;
+    rdfs:comment "For engineering masters only, compare work-order BASE_ID with PART.ID. This is domain join metadata, not a catalog foreign key or an automatically inferred relationship." ;
+    mosaic:appliesToClass mosaic:EngineeringMaster ;
+    mosaic:leftProperty erp:workOrder_baseId ;
+    mosaic:rightClass erp:Part ;
+    mosaic:rightProperty erp:part_id ;
+    mosaic:comparison mosaic:EqualValues .
+
+mosaic:Action a owl:Class .
+mosaic:LaborTicketAction a owl:Class ; rdfs:subClassOf mosaic:Action .
+mosaic:IssueMaterialAction a owl:Class ; rdfs:subClassOf mosaic:Action .
+mosaic:targetsOrder a owl:ObjectProperty .
+mosaic:baseOrderQuantity a owl:DatatypeProperty ;
+    rdfs:comment "Quantity of the base order or template, not an individual BOM component quantity." .
+
+gov:ActionTargetShape a sh:NodeShape ;
+    sh:targetClass mosaic:Action ;
+    sh:message "An action must be exactly one supported action type." ;
+    sh:xone (
+        [ sh:class mosaic:LaborTicketAction ]
+        [ sh:class mosaic:IssueMaterialAction ]
+    ) ;
+    sh:property [
+        sh:path mosaic:targetsOrder ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class erp:WorkOrder ;
+        sh:message "An action requires exactly one work-order target with a known M or W discriminator." ;
+        sh:node [
+            sh:property [
+                sh:path erp:workOrder_type ; sh:minCount 1 ; sh:maxCount 1 ;
+                sh:datatype xsd:string ; sh:in ( "M"^^xsd:string "W"^^xsd:string )
+            ] ;
+            sh:xone (
+                [ sh:class mosaic:EngineeringMaster ; sh:not [ sh:class mosaic:WorkOrder ] ;
+                  sh:property [ sh:path erp:workOrder_type ; sh:hasValue "M"^^xsd:string ] ]
+                [ sh:class mosaic:WorkOrder ; sh:not [ sh:class mosaic:EngineeringMaster ] ;
+                  sh:property [ sh:path erp:workOrder_type ; sh:hasValue "W"^^xsd:string ] ]
+            )
+        ]
+    ] .
+
+gov:NoLaborOnEngineeringMasterShape a sh:NodeShape ;
+    sh:targetClass mosaic:LaborTicketAction ;
+    sh:message "Labor tickets cannot target an engineering master." ;
+    sh:not [
+        sh:property [ sh:path mosaic:targetsOrder ; sh:minCount 1 ; sh:class mosaic:EngineeringMaster ]
+    ] .
+
+gov:EngineeringMasterUnitMaterialIssueShape a sh:NodeShape ;
+    sh:targetClass mosaic:IssueMaterialAction ;
+    sh:message "Material actions on an engineering master require base order quantity 1." ;
+    sh:or (
+        [ sh:property [
+            sh:path mosaic:targetsOrder ;
+            sh:node [ sh:not [ sh:class mosaic:EngineeringMaster ] ]
+        ] ]
+        [ sh:property [
+            sh:path mosaic:baseOrderQuantity ; sh:minCount 1 ; sh:maxCount 1 ;
+            sh:datatype xsd:decimal ; sh:minInclusive 1 ; sh:maxInclusive 1
+        ] ]
+    ) .

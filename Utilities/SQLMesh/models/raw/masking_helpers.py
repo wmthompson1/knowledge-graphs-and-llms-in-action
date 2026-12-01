@@ -15,7 +15,7 @@ the two raw models can import it as ``models.raw.masking_helpers``. It puts the
 hf-space app dir onto ``sys.path`` so the canonical ``masking_matrix`` /
 ``masking_type`` modules import cleanly.
 
-It is not a SQLMesh model; ``config.yaml`` lists it under ``ignore_patterns`` so
+It is not a SQLMesh model; ``config.py`` lists it under ``ignore_patterns`` so
 the loader does not try to treat it as one. Because the two models import these
 functions, SQLMesh serializes them (by source) into each model's snapshot and
 walks every module-level global they reference — so the globals they touch are

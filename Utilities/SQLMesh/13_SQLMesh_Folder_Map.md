@@ -24,7 +24,7 @@ Project layout (relevant):
 
 Path resolution rules
 
-- `$root` in a MODEL `path` is replaced with the SQLMesh project root (the folder that contains `config.yaml`).
+- `$root` in a MODEL `path` is replaced with the SQLMesh project root (the folder that contains `config.py`).
 - Relative paths in a MODEL `path` are resolved from the model file location. For example, a staging model under `models/staging/` that references `../seeds/foo.csv` will resolve to `Utilities/SQLMesh/seeds/foo.csv`.
 
 Companion script
@@ -49,7 +49,7 @@ Why this helps
 Quick check: inspect the project config, ask SQLMesh, or query the DuckDB warehouse.
 *Inspect config.yaml for schema/default settings:*
 ```
-grep -nE "schema|default" Utilities/SQLMesh/config.yaml || truesed -n '1,200p' Utilities/SQLMesh/config.yaml
+grep -nE "schema|default" Utilities/SQLMesh/config.py
 ```
 ## schema nesting
 cd "/Users/williamthompson/bbb/20241019 Python/Utilities/SQLMesh"

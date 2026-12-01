@@ -17,6 +17,9 @@ materialized locally; Ontop's source graph remains virtual. Neither path
 writes ERP data. A synthetic SQL Server/Ontop run has been verified; no
 live ERP snapshot or production behavior has been verified.
 
+For a walkthrough of both queries and SQLMesh's role, see the
+[query guide](./QUERY_GUIDE.md).
+
 ## Source evidence and parity
 
 ### Required files
@@ -157,3 +160,15 @@ data, cycles, pre-horizon propagation, and requirement query/comparator behavior
 The separate synthetic container procedure checks Ontop and SQL Server at
 runtime; neither test validates a live ERP snapshot, production planning
 rules, or semantic equivalence to an ERP MRP run.
+
+## Structural–ontology evidence
+
+The [local ontology knowledge loop](../../../../kb/ontology_pipeline/README.md)
+can associate this pilot's REQUIREMENT mapping with the synthetic SQLMesh
+catalog, assign module-scoped query identifiers, and publish structural
+metadata to a local graph. The separately registered parameterized
+[`requirements_parameterized.sql`](./requirements_parameterized.sql) and
+[`requirements_parameterized.rq`](./requirements_parameterized.rq) bind the
+same five work-order fields; they do not filter by part. This is metadata
+evidence only: it does not extract planning inputs or connect the source graph
+to the calculated MRP graph.

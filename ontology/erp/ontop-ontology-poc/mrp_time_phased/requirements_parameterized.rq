@@ -1,0 +1,31 @@
+PREFIX erp: <http://example.com/erp#>
+
+SELECT ?type ?base ?lot ?split ?sub ?operation ?piece ?site ?part
+       ?subordinate ?qtyPer ?qtyPerType ?fixedQty ?calculated
+       ?issued ?allocated ?fulfilled ?unit ?requiredDate ?status
+WHERE {
+  ?r a erp:Requirement ;
+     erp:requirement_workorderType ?type ;
+     erp:requirement_workorderBaseId ?base ;
+     erp:requirement_workorderLotId ?lot ;
+     erp:requirement_workorderSplitId ?split ;
+     erp:requirement_workorderSubId ?sub ;
+     erp:requirement_operationSeqNo ?operation ;
+     erp:requirement_pieceNo ?piece ;
+     erp:requirement_siteId ?site ;
+     erp:requirement_qtyPer ?qtyPer ;
+     erp:requirement_qtyPerType ?qtyPerType ;
+     erp:requirement_fixedQty ?fixedQty ;
+     erp:requirement_issuedQty ?issued ;
+     erp:requirement_allocatedQty ?allocated ;
+     erp:requirement_fulfilledQty ?fulfilled ;
+     erp:requirement_status ?status .
+  OPTIONAL { ?r erp:requirement_partId ?part }
+  OPTIONAL { ?r erp:requirement_subordWoSubId ?subordinate }
+  OPTIONAL { ?r erp:requirement_calcQty ?calculated }
+  OPTIONAL { ?r erp:requirement_usageUm ?unit }
+  OPTIONAL { ?r erp:requirement_requiredDate ?requiredDate }
+  FILTER (?type = ?workorder_type && ?base = ?workorder_base && ?lot = ?workorder_lot &&
+          ?split = ?workorder_split && ?sub = ?workorder_sub)
+}
+ORDER BY ?operation ?piece

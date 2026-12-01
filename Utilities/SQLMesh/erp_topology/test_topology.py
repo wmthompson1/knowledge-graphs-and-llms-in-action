@@ -3,7 +3,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("erp_catalog_snapshot", ROOT / "models/erp_catalog_snapshot.py")
 snapshot = importlib.util.module_from_spec(spec)
@@ -56,6 +55,16 @@ class Connection:
 
 
 class TopologyTests(unittest.TestCase):
+    def test_project_uses_shared_database_and_separate_sqlmesh_state(self):
+        for project, state_schema in [(ROOT, "sqlmesh_erp_topology"), (ROOT.parent, "sqlmesh")]:
+            with self.subTest(project=project):
+                config_spec = importlib.util.spec_from_file_location("sqlmesh_config", project / "config.py")
+                config_module = importlib.util.module_from_spec(config_spec)
+                config_spec.loader.exec_module(config_module)
+                gateway = config_module.config.get_gateway("duckdb")
+                self.assertEqual(Path(gateway.connection.database), ROOT.parent / "db.db")
+                self.assertEqual(gateway.state_schema, state_schema)
+
     def test_composite_foreign_key_preserves_order_and_exact_pairs(self):
         cursor = Cursor()
         frame = snapshot.read_snapshot(Connection(cursor))

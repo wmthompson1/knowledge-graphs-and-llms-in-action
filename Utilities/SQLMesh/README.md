@@ -135,7 +135,7 @@ SME-approved masking pipeline (the **Solder Pattern** — never LLM-generated SQ
 Both import their masking primitives from `models/raw/masking_helpers.py`, which
 reuses the canonical logic in `hf-space-inventory-sqlgen/masking_matrix.py` and
 `masking_type.py`. `masking_helpers.py` is listed under `ignore_patterns` in
-`config.yaml` so the loader does not treat it as a model. SQLMesh serializes the
+`config.py` so the loader does not treat it as a model. SQLMesh serializes the
 helper functions (by source) into each model's snapshot and walks the globals
 they reference, so those globals are kept serializable (plain strings / modules,
 never `Path` or compiled-regex objects).
@@ -168,23 +168,23 @@ The project is configured to use **DuckDB** as the database engine with persiste
 
 ### Files
 
-- `config.yaml` - Main configuration file with DuckDB gateway setup (single source of truth)
+- `config.py` - Main configuration file with DuckDB gateway setup (single source of truth)
 - `models/` - Directory for SQLMesh model definitions
-- `requirements.txt` - Python dependencies for SQLMesh
+- [`../../requirements.txt`](../../requirements.txt) - shared Python environment dependencies
 
 ### Database Connection
 
 - **Type**: DuckDB (file-based)
-- **Database file**: `dev.duckdb` (automatically created, not tracked in Git)
+- **Database file**: `db.db` in `Utilities/SQLMesh`
 - **Dialect**: DuckDB SQL
 
 ### Usage
 
 To use SQLMesh in this project:
 
-1. Install dependencies:
+1. Install dependencies from the repository root:
    ```bash
-   pip install -r requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
 2. Navigate to the SQLMesh directory:
@@ -205,8 +205,8 @@ To use SQLMesh in this project:
 
 ### Configuration Details
 
-- **Gateway**: `local` (DuckDB connection)
-- **Default gateway**: `local`
+- **Gateway**: `duckdb`
+- **Default gateway**: `duckdb`
 - **Models directory**: `models/`
 - **Database dialect**: DuckDB
 

@@ -31,7 +31,6 @@ Utilities/SQLMesh/analysis/
 ├── config.yaml
 ├── README.md
 ├── USAGE.md
-├── requirements.txt
 ├── lineage/
 │   ├── extract_tables.py       # Main table lineage extraction
 │   ├── column_lineage.py       # Column-level analysis
