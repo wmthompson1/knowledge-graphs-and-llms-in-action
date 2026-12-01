@@ -10,7 +10,7 @@ config = Config(
         }
     },
     default_gateway="duckdb",
-    ignore_patterns=[".ipynb_checkpoints/*", "models/raw/masking_helpers.py"],
+    ignore_patterns=[".ipynb_checkpoints/*"],
     model_defaults={"dialect": "duckdb", "start": date(2026, 1, 7), "cron": "@daily"},
     linter={
         "enabled": True,

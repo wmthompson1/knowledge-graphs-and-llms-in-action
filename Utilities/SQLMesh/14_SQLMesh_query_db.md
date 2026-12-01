@@ -2,21 +2,32 @@
 
 SQLMesh uses schema prefixes. Here's how to query:
 
+From the repository root:
+
+```bash
+cd Utilities/SQLMesh
+```
+
+The SQLMesh executable is installed in the repository virtual environment, so
+these examples invoke `../../.venv/bin/sqlmesh` directly. Alternatively,
+activate the environment with `source ../../.venv/bin/activate` and use
+`sqlmesh` without the path.
+
 For prod environment:
 
-```
-sqlmesh fetchdf "SELECT * FROM raw.corrective_actions"
+```bash
+../../.venv/bin/sqlmesh fetchdf "SELECT * FROM raw.corrective_actions"
 ```
 
 For dev environment:
 
-```
-sqlmesh fetchdf "SELECT * FROM raw__dev.corrective_actions"
+```bash
+../../.venv/bin/sqlmesh fetchdf "SELECT * FROM raw__dev.corrective_actions"
 ```
 List all tables:
 
-```
-sqlmesh fetchdf "SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema LIKE '%raw%' OR table_schema LIKE '%staging%'"
+```bash
+../../.venv/bin/sqlmesh fetchdf "SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema LIKE '%raw%' OR table_schema LIKE '%staging%'"
 ```
 
 The information_schema query shows 83 tables across raw, raw__dev, staging, and staging__dev schemas.

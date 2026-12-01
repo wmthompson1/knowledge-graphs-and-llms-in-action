@@ -1,0 +1,2 @@
+2026-12-01 12:57:27,281 - MainThread - sqlmesh.core.config.connection - INFO - Creating new DuckDB adapter for data files: {'/home/clovi/projects/knowledge-graphs-and-llms-in-action/Utilities/SQLMesh/db.db'} (connection.py:501)
+2026-12-01 12:57:33,544 - MainThread - root - INFO - Shutting down the event dispatcher (dispatcher.py:159)

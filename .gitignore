@@ -27,3 +27,4 @@ __pycache__/
 # Large downloaded miRDB prediction artifacts
 dataset/hmdd/miRDB/miRDB_v6.0_prediction_result.txt
 dataset/hmdd/miRDB/miRDB_v6.0_prediction_result.txt.gz
+logs/sqlmesh_*
