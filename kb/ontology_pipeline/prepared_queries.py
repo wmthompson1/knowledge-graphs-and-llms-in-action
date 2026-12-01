@@ -10,6 +10,7 @@ import re
 import sqlite3
 import sys
 from contextlib import closing
+from datetime import date, timedelta
 from functools import lru_cache
 
 import sqlglot
@@ -28,8 +29,11 @@ from sqlglot import exp
 PILOT = ROOT / "ontology/erp/ontop-ontology-poc/mrp_time_phased"
 SQL_PATH = PILOT / "requirements_parameterized.sql"
 SPARQL_PATH = PILOT / "requirements_parameterized.rq"
+TIME_SQL_PATH = PILOT / "requirements_60day.sql"
+TIME_SPARQL_PATH = PILOT / "requirements_60day.rq"
 MAPPING_ID = "M_Requirement"
 PARAMETERS = ("workorder_type", "workorder_base", "workorder_lot", "workorder_split", "workorder_sub")
+TIME_PARAMETERS = ("part_id", "start_date")
 PARAMETER_COLUMNS = ("WORKORDER_TYPE", "WORKORDER_BASE_ID", "WORKORDER_LOT_ID",
                      "WORKORDER_SPLIT_ID", "WORKORDER_SUB_ID")
 
@@ -107,13 +111,115 @@ def _identifier(module: str, dataset_id: str, fingerprints: dict[str, str]) -> s
     return f"urn:kgla:prepared-query:v1:{module}:sha256:{digest}"
 
 
+def _read_time_phased_pair() -> tuple[str, str, dict[str, str]]:
+    fingerprints = _fingerprints()
+    sql_bytes = TIME_SQL_PATH.read_bytes()
+    sparql_bytes = TIME_SPARQL_PATH.read_bytes()
+    sql, sparql = sql_bytes.decode("utf-8"), sparql_bytes.decode("utf-8")
+    statements = sqlglot.parse(sql, read="tsql", error_level=sqlglot.ErrorLevel.RAISE)
+    if len(statements) != 1 or not isinstance(statements[0], exp.Select):
+        raise ValueError("Time-phased SQL must contain one SELECT")
+    query = statements[0]
+    ctes = {cte.alias_or_name: cte.this for cte in query.find_all(exp.CTE)}
+    params = ctes.get("parameters")
+    if (set(ctes) != {"parameters", "horizon"} or not isinstance(params, exp.Select)
+            or len(params.expressions) != len(TIME_PARAMETERS)
+            or len(list(query.find_all(exp.Placeholder))) != len(TIME_PARAMETERS)):
+        raise ValueError("Time-phased SQL must contain two ordered parameter bindings")
+    for expression, name in zip(params.expressions, TIME_PARAMETERS):
+        if (not isinstance(expression, exp.Alias) or expression.alias != name
+                or not isinstance(expression.this, exp.Cast)
+                or not isinstance(expression.this.this, exp.Placeholder)
+                or expression.this.this.this is not None):
+            raise ValueError("Time-phased SQL parameter bindings have changed")
+    mappings = _shared_mappings()
+    sources = {"r": ("M_Requirement", "REQUIREMENT"), "op": ("M_Operation", "OPERATION"),
+               "wo": ("M_WorkOrder", "WORK_ORDER")}
+    all_tables = list(query.find_all(exp.Table))
+    tables = [table for table in all_tables if table.db]
+    if len(tables) != len(sources) or {
+        (table.alias_or_name, table.db, table.name) for table in tables
+    } != {(alias, "dbo", name) for alias, (_, name) in sources.items()} or {
+        table.name for table in all_tables if not table.db
+    } != set(ctes):
+        raise ValueError("Time-phased SQL has unexpected source tables")
+    for alias, (mapping_id, table) in sources.items():
+        mapping = mappings.get(mapping_id)
+        if mapping is None:
+            raise ValueError(f"Missing OBDA mapping: {mapping_id}")
+        source = alignment.parse_source(mapping.source, mapping_id)
+        if (source.schema, source.table) != ("dbo", table):
+            raise ValueError(f"Unexpected OBDA source: {mapping_id}")
+        columns = {alignment._key(physical) for _, physical in source.projections}
+        if any(alignment._key(column.name) not in columns for column in query.find_all(exp.Column)
+               if column.table == alias):
+            raise ValueError(f"Time-phased SQL references an unmapped column in {table}")
+    if any(column.table not in {"", "h", *sources} for column in query.find_all(exp.Column)):
+        raise ValueError("Time-phased SQL contains an unexpected column qualifier")
+    try:
+        parseQuery(sparql)
+    except ParseBaseException as exc:
+        raise ValueError(f"Invalid time-phased SPARQL: {exc}") from exc
+    for name in TIME_PARAMETERS:
+        if not re.search(rf"\?{name}\b", sparql) or re.search(
+            rf"\b(?:AS|VALUES)\s+\?{name}\b", sparql, flags=re.IGNORECASE
+        ):
+            raise ValueError(f"Time-phased SPARQL must externally bind {name}")
+    ontology = _ontology(fingerprints["ontology_sha256"])
+    targets = " ".join(mappings[mapping_id].target for mapping_id, _ in sources.values())
+    names = set(re.findall(r"\berp:([A-Za-z_][A-Za-z0-9_]*)", sparql))
+    for name in names:
+        if not re.search(rf":{re.escape(name)}\b", targets) or not any(
+            ontology.objects(alignment.ERP_NS[name], RDF.type)
+        ):
+            raise ValueError(f"Time-phased SPARQL term is absent from the mapping or ontology: {name}")
+    fingerprints["sql_sha256"] = hashlib.sha256(sql_bytes).hexdigest()
+    fingerprints["sparql_sha256"] = hashlib.sha256(sparql_bytes).hexdigest()
+    return sql, sparql, fingerprints
+
+
+def time_phased_bindings(part_id: str, start_date: str) -> dict:
+    if not isinstance(part_id, str) or not part_id or part_id.isspace():
+        raise ValueError("part_id must be nonempty and fit NVARCHAR(30)")
+    try:
+        part_length = len(part_id.encode("utf-16-le")) // 2
+    except UnicodeEncodeError as exc:
+        raise ValueError("part_id must contain valid Unicode") from exc
+    if part_length > 30:
+        raise ValueError("part_id must be nonempty and fit NVARCHAR(30)")
+    if not isinstance(start_date, str):
+        raise ValueError("start_date must be an ISO date")
+    try:
+        start = date.fromisoformat(start_date)
+        end = start + timedelta(days=60)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("start_date must be a valid ISO date with room for a 60-day horizon") from exc
+    if start.isoformat() != start_date or start < date(1753, 1, 1):
+        raise ValueError("start_date must use YYYY-MM-DD and fit the SQL Server datetime range")
+    return {
+        "sql_parameters": [part_id, start_date],
+        "sparql_bindings": {
+            "part_id": {"type": "literal", "value": part_id, "datatype": str(alignment.XSD_NS.string)},
+            "start_date": {"type": "literal", "value": start_date + "T00:00:00",
+                           "datatype": str(alignment.XSD_NS.dateTime)},
+        },
+        "horizon_end_exclusive": end.isoformat(), "horizon_days": 60,
+    }
+
+
 class PreparedQueries:
     def __init__(self, loop: KnowledgeLoop | None = None):
         self.loop = loop or KnowledgeLoop()
 
     def register_requirement(self, module: str) -> dict:
+        return self._register(module, _read_pair)
+
+    def register_time_phased(self, module: str) -> dict:
+        return self._register(module, _read_time_phased_pair)
+
+    def _register(self, module: str, reader) -> dict:
         before = _fingerprints()
-        _, _, fingerprints = _read_pair()
+        _, _, fingerprints = reader()
         if before != _fingerprints():
             raise ValueError("Source artifacts changed during prepared-query validation")
         dataset = self.loop.register_query(module, MAPPING_ID)
@@ -147,7 +253,15 @@ class PreparedQueries:
         if row is None:
             raise ValueError("Unknown prepared-query identifier")
         module, dataset_id, sql_hash, sparql_hash, ontology_hash, obda_hash = row
-        sql, sparql, fingerprints = _read_pair()
+        if SQL_PATH.is_file() and hashlib.sha256(SQL_PATH.read_bytes()).hexdigest() == sql_hash:
+            sql_path, sparql_path, parameters, reader = SQL_PATH, SPARQL_PATH, PARAMETERS, _read_pair
+        elif TIME_SQL_PATH.is_file() and hashlib.sha256(TIME_SQL_PATH.read_bytes()).hexdigest() == sql_hash:
+            sql_path, sparql_path, parameters, reader = (
+                TIME_SQL_PATH, TIME_SPARQL_PATH, TIME_PARAMETERS, _read_time_phased_pair
+            )
+        else:
+            raise ValueError("Prepared query or its ontology/mapping changed; register the current version")
+        sql, sparql, fingerprints = reader()
         if ((sql_hash, sparql_hash, ontology_hash, obda_hash) !=
                 tuple(fingerprints[key] for key in ("sql_sha256", "sparql_sha256", "ontology_sha256", "obda_sha256"))
                 or identifier != _identifier(module, dataset_id, fingerprints)):
@@ -158,11 +272,21 @@ class PreparedQueries:
         return {
             "id": identifier, "module": module, "dataset_query_id": dataset_id, "mapping_id": MAPPING_ID,
             "ontology": str((alignment.ERP / "erp-schema.ttl").relative_to(ROOT)),
-            "sql_path": str(SQL_PATH.relative_to(ROOT)), "sparql_path": str(SPARQL_PATH.relative_to(ROOT)),
+            "sql_path": str(sql_path.relative_to(ROOT)), "sparql_path": str(sparql_path.relative_to(ROOT)),
             "sql_sha256": sql_hash, "sparql_sha256": sparql_hash,
             "ontology_sha256": ontology_hash, "obda_sha256": obda_hash,
-            "parameters": list(PARAMETERS), "sql": sql, "sparql": sparql,
+            "parameters": list(parameters), "sql": sql, "sparql": sparql,
         }
+
+    def bind_time_phased(self, identifier: str, part_id: str, start_date: str,
+                         end_date: str | None = None) -> dict:
+        bindings = time_phased_bindings(part_id, start_date)
+        if end_date is not None and end_date != bindings["horizon_end_exclusive"]:
+            raise ValueError("end_date must equal start_date plus 60 days, exclusive")
+        query = self.get(identifier)
+        if query["sql_path"] != str(TIME_SQL_PATH.relative_to(ROOT)):
+            raise ValueError("Identifier is not the 60-day time-phased source query")
+        return {"id": identifier, **bindings}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -170,13 +294,19 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     register = commands.add_parser("register-requirement")
     register.add_argument("--module", default="mrp_time_phased")
+    time_register = commands.add_parser("register-time-phased")
+    time_register.add_argument("--module", default="mrp_time_phased")
     get = commands.add_parser("get")
     get.add_argument("identifier")
     args = parser.parse_args(argv)
     registry = PreparedQueries()
     try:
-        result = registry.register_requirement(args.module) if args.command == "register-requirement" \
-            else registry.get(args.identifier)
+        if args.command == "register-requirement":
+            result = registry.register_requirement(args.module)
+        elif args.command == "register-time-phased":
+            result = registry.register_time_phased(args.module)
+        else:
+            result = registry.get(args.identifier)
     except (ValueError, OSError, sqlite3.Error, sqlglot.errors.SqlglotError) as exc:
         print(f"Prepared query failed: {exc}", file=sys.stderr)
         return 2

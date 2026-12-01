@@ -90,12 +90,29 @@ These templates are checked for syntax and mapping/ontology terms, not proven
 equivalent for all data. The previous synthetic SQL Server/Ontop parity check
 tested the separate literal-based pair, not this parameterized pair.
 
-The current pair filters **work orders**, not part IDs, and does not produce
-the calculated time-phased planning dataset. A request such as “MRP
-time-phased for part ABC” expresses a part-specific planning intent, but
-requires a separately reviewed part-specific query, authorized data access,
-and planning/snapshot policies; this registry does not yet resolve or execute
-that request.
+The separate, part-specific 60-day source-evidence pair is registered with:
+
+```sh
+python kb/ontology_pipeline/prepared_queries.py register-time-phased --module mrp_time_phased
+python kb/ontology_pipeline/prepared_queries.py get 'PREPARED_QUERY_ID_FROM_REGISTRATION'
+```
+
+MCP clients may call `register_prepared_time_phased` and then
+`bind_prepared_time_phased` with that ID, a `part_id`, and a `start_date` in
+`YYYY-MM-DD` form. The latter validates inputs and returns ordered SQL
+parameters and typed SPARQL bindings, without running either query or storing
+the values. It derives the exclusive end as start plus 60 calendar days;
+an omitted or null end uses that value, and an explicitly supplied end must
+match it. A missing or null start is an error. The assumption is fixed in the
+templates, not read from ERP lead-time fields. The SQLGlot AST and prepared
+ID remain fixed across bindings, provided the module, active dataset and
+template/ontology/OBDA fingerprints are unchanged. The ID hashes exact
+template bytes, not a normalized AST, so even formatting changes can change it.
+
+The [source query guide](../../ontology/erp/ontop-ontology-poc/mrp_time_phased/QUERY_GUIDE.md)
+describes the horizon, result limitations and portability checks. This pair
+is not the calculated time-phased planning dataset. The registry does not
+infer intent from language or execute queries.
 
 ## Structural graph
 

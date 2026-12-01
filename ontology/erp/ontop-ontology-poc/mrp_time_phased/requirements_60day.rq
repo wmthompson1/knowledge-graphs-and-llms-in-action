@@ -1,0 +1,70 @@
+PREFIX erp: <http://example.com/erp#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?site ?componentPart ?type ?base ?lot ?split ?sub ?operation ?piece
+       ?requiredDate ?dateClassification ?bucketStart
+       ?qtyPer ?qtyPerType ?fixedQty ?calculated ?issued ?allocated ?fulfilled
+       ?unit ?matchedOperation ?workOrderPart
+WHERE {
+  ?r a erp:Requirement ;
+     erp:requirement_siteId ?site ;
+     erp:requirement_partId ?componentPart ;
+     erp:requirement_workorderType ?type ;
+     erp:requirement_workorderBaseId ?base ;
+     erp:requirement_workorderLotId ?lot ;
+     erp:requirement_workorderSplitId ?split ;
+     erp:requirement_workorderSubId ?sub ;
+     erp:requirement_operationSeqNo ?operation ;
+     erp:requirement_pieceNo ?piece ;
+     erp:requirement_qtyPer ?qtyPer ;
+     erp:requirement_qtyPerType ?qtyPerType ;
+     erp:requirement_fixedQty ?fixedQty ;
+     erp:requirement_issuedQty ?issued ;
+     erp:requirement_allocatedQty ?allocated ;
+     erp:requirement_fulfilledQty ?fulfilled .
+  FILTER (?componentPart = ?part_id)
+
+  OPTIONAL { ?r erp:requirement_requiredDate ?requiredDate }
+  OPTIONAL { ?r erp:requirement_calcQty ?calculated }
+  OPTIONAL { ?r erp:requirement_usageUm ?unit }
+  OPTIONAL {
+    ?op a erp:Operation ;
+        erp:operation_workorderType ?type ;
+        erp:operation_workorderBaseId ?base ;
+        erp:operation_workorderLotId ?lot ;
+        erp:operation_workorderSplitId ?split ;
+        erp:operation_workorderSubId ?sub ;
+        erp:operation_sequenceNo ?operation .
+    BIND(?operation AS ?matchedOperation)
+  }
+  OPTIONAL {
+    ?wo a erp:WorkOrder ;
+        erp:workOrder_type ?type ;
+        erp:workOrder_baseId ?base ;
+        erp:workOrder_lotId ?lot ;
+        erp:workOrder_splitId ?split ;
+        erp:workOrder_subId ?sub .
+    OPTIONAL { ?wo erp:workOrder_partId ?workOrderPart }
+  }
+
+  BIND((?start_date + "P60D"^^xsd:dayTimeDuration) AS ?horizonEnd)
+  BIND(IF(!BOUND(?requiredDate), "undated",
+       IF(?requiredDate < ?start_date, "before_horizon",
+          IF(?requiredDate >= ?horizonEnd, "after_horizon", "within_horizon")))
+       AS ?dateClassification)
+  OPTIONAL {
+    VALUES ?bucketOffset {
+      "P0D"^^xsd:dayTimeDuration "P7D"^^xsd:dayTimeDuration
+      "P14D"^^xsd:dayTimeDuration "P21D"^^xsd:dayTimeDuration
+      "P28D"^^xsd:dayTimeDuration "P35D"^^xsd:dayTimeDuration
+      "P42D"^^xsd:dayTimeDuration "P49D"^^xsd:dayTimeDuration
+      "P56D"^^xsd:dayTimeDuration
+    }
+    BIND((?start_date + ?bucketOffset) AS ?bucketStartTime)
+    BIND((?bucketStartTime + "P7D"^^xsd:dayTimeDuration) AS ?bucketEndTime)
+    FILTER(BOUND(?requiredDate) && ?requiredDate >= ?start_date && ?requiredDate < ?horizonEnd
+           && ?requiredDate >= ?bucketStartTime && ?requiredDate < ?bucketEndTime)
+    BIND(SUBSTR(STR(?bucketStartTime), 1, 10) AS ?bucketStart)
+  }
+}
+ORDER BY ?requiredDate ?type ?base ?lot ?split ?sub ?operation ?piece

@@ -76,6 +76,19 @@ def register_prepared_requirement(module: str = "mrp_time_phased") -> dict:
 
 
 @mcp.tool()
+def register_prepared_time_phased(module: str = "mrp_time_phased") -> dict:
+    """Register the 60-day part-specific source SQL/SPARQL pair."""
+    return prepared_queries.register_time_phased(module)
+
+
+@mcp.tool()
+def bind_prepared_time_phased(query_id: str, part_id: str, start_date: str,
+                              end_date: str | None = None) -> dict:
+    """Validate a 60-day query; end is derived when omitted or null, and nothing is executed."""
+    return prepared_queries.bind_time_phased(query_id, part_id, start_date, end_date)
+
+
+@mcp.tool()
 def get_prepared_query(query_id: str) -> dict:
     """Get a registered prepared SQL/SPARQL pair after checking its provenance."""
     return prepared_queries.get(query_id)

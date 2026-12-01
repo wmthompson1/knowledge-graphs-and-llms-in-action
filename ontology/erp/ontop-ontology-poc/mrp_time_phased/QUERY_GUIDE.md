@@ -103,6 +103,58 @@ must be supplied as safe external bindings. The pair's ID remains the same
 for different parameter values. It has not been validated against a live
 SQL Server/Ontop deployment.
 
+### Part-specific 60-day source evidence
+
+The separate [`requirements_60day.sql`](./requirements_60day.sql) and
+[`requirements_60day.rq`](./requirements_60day.rq) templates retrieve
+requirement source rows for one component part. They do **not** calculate
+MRP demand, netting, or planned orders. Their assumption is a fixed lead time
+and horizon of 60 calendar days, not a lookup of a part's ERP lead time.
+
+- Bind SQL `?` values in order: `part_id` as `NVARCHAR(30)`, then
+  `start_date` as `DATE`. Bind SPARQL `?part_id` as `xsd:string` and
+  `?start_date` as a timezone-free midnight `xsd:dateTime`. The librarian
+  `bind_prepared_time_phased` MCP tool validates these values and returns
+  bindings without executing them. It requires a nonempty part ID, no more
+  than 30 UTF-16 code units, a `YYYY-MM-DD` start in the SQL Server
+  `datetime` range, and room for the derived end date.
+- End is **exclusive**: start + 60 days. There are eight full seven-day
+  buckets and a final four-day bucket. Day 59 is within the final bucket;
+  day 60 is after the horizon. Before-horizon, undated and after-horizon
+  requirements remain in the output with no bucket. An omitted or null end
+  is derived; a supplied end must equal the derived end. Start is required.
+  This is not an open-ended query variant.
+- The SQL returns `bucketStart` as a `DATE`; SPARQL returns an ISO date
+  string. Normalize the representations when comparing results. SQL `NULL`
+  corresponds to an unbound optional SPARQL variable. SQL collation and
+  `NCHAR` padding may differ from RDF term equality and need deployment checks.
+- Candidate owning operation and work-order joins use the complete five-part
+  key, plus operation sequence for the operation. They are key-based joins,
+  not a claim that the catalog declares an owning requirement FK. No status
+  filter or work-order lifecycle rule is applied.
+
+Register with `prepared_queries.py register-time-phased --module
+mrp_time_phased`, or the MCP `register_prepared_time_phased` tool. For a fixed
+module, active dataset and unchanged templates/ontology/OBDA, the returned
+prepared ID and SQLGlot SQL AST do not depend on part or start date. Changing
+the assumption or any template text changes the ID, even when SQLGlot would
+produce the same AST; the ID is not a part, date, run, or row identifier.
+The librarian does not derive intent from a prompt. SQLGlot parses SQL, not
+SPARQL; SPARQL bindings also do not alter its template text. The identifier
+hashes the exact SPARQL template bytes, not a canonicalized SPARQL AST.
+
+For the currently registered local fingerprints, the prepared ID is
+`urn:kgla:prepared-query:v1:mrp_time_phased:sha256:6b1bdbf38b73972eb0a702f893a07af2d50750a7d020165fb6762178658758f0`.
+Both `Part_A` starting `2026-01-01` and `Part_B` starting `2026-06-01`
+resolve to that ID, with exclusive ends `2026-03-02` and `2026-07-31`
+respectively. An explicit different end is rejected. This prepared ID is
+distinct from the registered `M_Requirement` dataset ID above.
+
+Synthetic DuckDB/RDFLib tests cover date boundaries and optional matches.
+They do **not** establish production SQL Server/Ontop equivalence or Ontop
+support for the duration arithmetic and optional patterns; those require a
+deployment-specific test and authorized source access.
+
 ## 3. The time-phased planning matrix
 
 [`plan.py`](./plan.py) takes explicit, reviewed input values and generates a
