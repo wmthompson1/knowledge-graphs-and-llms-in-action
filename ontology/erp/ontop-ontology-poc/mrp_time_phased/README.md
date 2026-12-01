@@ -14,36 +14,65 @@ There is **no automatic bridge** between these paths. Source parity does not
 validate the normalization decisions or calculate a production plan. The
 calculator does not query ERP, is not part of Ontop, and its RDF output is
 materialized locally; Ontop's source graph remains virtual. Neither path
-writes ERP data. No live Ontop or SQL Server execution has been verified.
+writes ERP data. A synthetic SQL Server/Ontop run has been verified; no
+live ERP snapshot or production behavior has been verified.
 
 ## Source evidence and parity
 
-Configure Ontop with the existing
-[`erp-obda.obda`](../../schema/erp-obda.obda) and
-[`erp-schema.ttl`](../../schema/erp-schema.ttl), using an authorized read-only
-SQL Server JDBC account and a consistent protected snapshot. The source DDL is
-[`dbo.REQUIREMENT.sql`](../../ddl/dbo.REQUIREMENT.sql).
+### Required files
+
+The `.obda` file is shared by the ERP Ontop proof of concept; it is not stored
+in this `mrp_time_phased/` directory:
+
+- [ ] Locate [`erp-obda.obda`](../../schema/erp-obda.obda).
+- [ ] Locate [`erp-schema.ttl`](../../schema/erp-schema.ttl).
+- [ ] Locate [`dbo.REQUIREMENT.sql`](../../ddl/dbo.REQUIREMENT.sql).
+
+From the repository root, these paths are:
+
+- `ontology/erp/schema/erp-obda.obda`
+- `ontology/erp/schema/erp-schema.ttl`
+- `ontology/erp/ddl/dbo.REQUIREMENT.sql`
+
+Configure Ontop with the mapping and schema, using an authorized read-only SQL
+Server JDBC account and a consistent protected snapshot.
 Do not use the generated mapping's subordinate-work-order edge as a parent
 work-order relationship: the source's `WORKORDER_SUB_ID` and
 `SUBORD_WO_SUB_ID` have distinct roles. This parity query uses only literal
 source fields and never requires the referenced part or work order to resolve.
 
-1. Replace the five `CHANGE_*` literals in both
-   [`requirements.sql`](./requirements.sql) and
-   [`requirements.rq`](./requirements.rq) with the **same complete** work
-   order key. Safely escape literals in each query language. Apply appropriate
-   data access controls.
-2. Execute the SQL against the stable snapshot. Save the complete `FOR JSON`
-   value, including nulls, as a protected SQL JSON file. Use a client that
-   does not truncate or wrap the value. Run the SPARQL at the Ontop endpoint
-   and save a SPARQL Results JSON response separately.
-3. Run `python compare_requirements.py <sql-json> <sparql-json>`. A populated
-   match exits 0; differences exit 1; invalid or two empty results exit 2.
-   The comparator uses all seven requirement primary-key components, compares
-   decimals exactly, preserves null versus empty, and accepts equivalent
-   timezone-free datetime lexical forms at up to six fractional digits.
-   Duplicate keys are errors. Investigate SQL Server collation and trailing
-   space behavior against RDF string equality; do not silently trim IDs.
+### Parity checklist
+
+- [ ] Replace the five `CHANGE_*` literals in both
+  [`requirements.sql`](./requirements.sql) and
+  [`requirements.rq`](./requirements.rq) with the **same complete** work-order
+  key. Safely escape literals in each query language.
+- [ ] Apply appropriate source-data access controls and select a consistent
+  protected snapshot.
+- [ ] Execute the SQL against the snapshot and save the complete `FOR JSON`
+  result, including nulls, as a protected SQL JSON file. Use a client that does
+  not truncate or wrap the value.
+- [ ] Run the SPARQL at the Ontop endpoint and save a separate SPARQL Results
+  JSON response.
+- [ ] Run `poetry run python
+  ontology/erp/ontop-ontology-poc/mrp_time_phased/compare_requirements.py
+  <sql-json> <sparql-json>`.
+- [ ] Confirm a populated match exits 0. Differences exit 1; invalid or two
+  empty results exit 2.
+- [ ] Investigate any key, decimal, null/empty, datetime, collation, or trailing
+  space discrepancy; do not silently trim identifiers.
+
+The comparator uses all seven requirement primary-key components, compares
+decimals exactly, preserves null versus empty, and accepts equivalent
+timezone-free datetime lexical forms at up to six fractional digits. Duplicate
+keys are errors.
+
+For a reproducible isolated SQL Server and Ontop run, see
+[`SYNTHETIC_PARITY.md`](./SYNTHETIC_PARITY.md). It builds all shared DDL
+tables, checks every mapped catalog column, loads the full OBDA file, probes
+each mapped class, and compares two synthetic requirement rows. Its fixture
+relaxes source foreign-key validation and does not establish parity for real
+ERP data or every mapped property.
 
 `CALC_QTY`, `ISSUED_QTY`, `ALLOCATED_QTY` and `FULFILLED_QTY` are distinct
 source attributes, not derived shortage, actual consumption, or physical
@@ -65,8 +94,20 @@ poetry run python -B \
   ontology/erp/ontop-ontology-poc/mrp_time_phased/test_mrp.py -v
 ```
 
-Replace `/secure` with an existing access-controlled directory. The checked
-in [`example.json`](./example.json) is synthetic; it has no ERP data. Use a
+### Local implementation checklist
+
+- [ ] Run `poetry install`.
+- [ ] Replace `/secure` with an existing access-controlled output directory.
+- [ ] Review [`example.json`](./example.json) and replace it with explicitly
+  reviewed, normalized synthetic or planning inputs.
+- [ ] Confirm the run, snapshot, policy, and site identifiers are unique and
+  meaningful for the intended planning context.
+- [ ] Run `plan.py` and confirm it reports the generated triple count.
+- [ ] Run `query_plan.py` and inspect the SPARQL Results JSON.
+- [ ] Run `test_mrp.py` and confirm all tests pass.
+- [ ] Keep generated planning outputs out of version control.
+
+The checked-in [`example.json`](./example.json) is synthetic; it has no ERP data. Use a
 unique run ID for each distinct run. Output files can contain sensitive
 planning data and must not be committed. [`matrix.rq`](./matrix.rq) returns
 the graph's item and bucket results; query `mrp:PlannedRelease` and
@@ -113,5 +154,6 @@ aggregates; they do not carry individual ERP record provenance.
 
 Synthetic RDFLib tests cover the worked example, shared components, missing
 data, cycles, pre-horizon propagation, and requirement query/comparator behavior.
-They do **not** validate Ontop mapping parsing, SQL Server behavior, a live
-snapshot, production planning rules, or semantic equivalence to an ERP MRP run.
+The separate synthetic container procedure checks Ontop and SQL Server at
+runtime; neither test validates a live ERP snapshot, production planning
+rules, or semantic equivalence to an ERP MRP run.

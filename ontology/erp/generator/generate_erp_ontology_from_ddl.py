@@ -142,7 +142,7 @@ def build(tables):
             targets.append(f":{fk['prop']} {template(fk['ref'], [by_ref[c] for c in tgt['pk']])}")
         selected = list(dict.fromkeys(t["pk"] + [c for c, _ in t["columns"]] + [c for f in t["fks"] for c in f["cols"]]))
         select_list = ", ".join(f'"{c}"' if c.upper() in RESERVED else c for c in selected)
-        obda += [f"mappingId\tM_{cls}", "target\t\t" + " ;\n\t\t\t".join(targets) + " .",
+        obda += [f"mappingId\tM_{cls}", "target\t\t" + " ; ".join(targets) + " .",
                  f"source\t\tSELECT {select_list} FROM {schema}.{tname}", ""]
     obda.append("]]")
     topo = {"nodes": nodes, "edges": edges}

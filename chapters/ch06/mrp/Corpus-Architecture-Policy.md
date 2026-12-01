@@ -23,3 +23,19 @@ The examples above are candidate patterns, not verified type combinations.
 
 See the [design notebook](./mrp-owl-design-notebook.md#proposed-corpus-architecture-policy-demandsupply-links)
 for source evidence, open questions, and the impact on the current OWL draft.
+
+## sqlMesh
+Don't use autonumbering in sqlMesh. we only care about foreign keys. This will make graph traversal easy with tables and columns as nodes and relationships as edges.
+
+I’ll use natural table/column identifiers, not autonumbered IDs, and model foreign keys as edges. To retain every cyclic foreign key as a database constraint, the catalog must come from SQL Server rather than DuckDB. Use an empty SQL Server catalog as the source for SQLMesh’s information-schema models.
+
+This will be part of the structural semantic layer.
+
+## Semanntic layers
+1. Structural semantic layer
+3. Ontology Mosaic semantic layer.
+
+## Avoid autonumbered fields in sqlMesh
+Reviewed the addition to Corpus-Architecture-Policy.md: it records the sqlMesh convention to ignore autonumbering and prioritize foreign-key relationships, enabling table/column graph traversal.
+
+This preserves the possible use of masked data for the twin but masking (if used) will be simplified.
