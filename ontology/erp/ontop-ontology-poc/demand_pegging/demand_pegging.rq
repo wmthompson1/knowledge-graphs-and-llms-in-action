@@ -1,0 +1,34 @@
+PREFIX erp: <http://example.com/erp#>
+
+SELECT ?id ?demandSite ?demandType ?demandBase ?demandLot ?demandSplit
+       ?demandSub ?demandSeq ?demandNo ?supplySite ?supplyType ?supplyBase
+       ?supplyLot ?supplySplit ?supplySub ?supplySeq ?supplyNo
+       ?allocated ?received ?issued ?supplyMode
+WHERE {
+  # Replace both values with the same reviewed demand used in ground_truth.sql.
+  VALUES (?requestedType ?requestedBase) { ("CO" "CHANGE_ME") }
+  ?link a erp:DemandSupplyLink ;
+        erp:demandSupplyLink_id ?id ;
+        erp:demandSupplyLink_demandSiteId ?demandSite ;
+        erp:demandSupplyLink_demandType ?demandType ;
+        erp:demandSupplyLink_demandBaseId ?demandBase ;
+        erp:demandSupplyLink_supplySiteId ?supplySite ;
+        erp:demandSupplyLink_supplyType ?supplyType ;
+        erp:demandSupplyLink_supplyBaseId ?supplyBase ;
+        erp:demandSupplyLink_allocatedQty ?allocated ;
+        erp:demandSupplyLink_receivedQty ?received ;
+        erp:demandSupplyLink_issuedQty ?issued ;
+        erp:demandSupplyLink_supplyMode ?supplyMode .
+  FILTER (?demandType = ?requestedType && ?demandBase = ?requestedBase)
+  OPTIONAL { ?link erp:demandSupplyLink_demandLotId ?demandLot }
+  OPTIONAL { ?link erp:demandSupplyLink_demandSplitId ?demandSplit }
+  OPTIONAL { ?link erp:demandSupplyLink_demandSubId ?demandSub }
+  OPTIONAL { ?link erp:demandSupplyLink_demandSeqNo ?demandSeq }
+  OPTIONAL { ?link erp:demandSupplyLink_demandNo ?demandNo }
+  OPTIONAL { ?link erp:demandSupplyLink_supplyLotId ?supplyLot }
+  OPTIONAL { ?link erp:demandSupplyLink_supplySplitId ?supplySplit }
+  OPTIONAL { ?link erp:demandSupplyLink_supplySubId ?supplySub }
+  OPTIONAL { ?link erp:demandSupplyLink_supplySeqNo ?supplySeq }
+  OPTIONAL { ?link erp:demandSupplyLink_supplyNo ?supplyNo }
+}
+ORDER BY ?id

@@ -1,6 +1,6 @@
 # MRP competency-question catalog
 
-The 22 questions from the [acquisition notebook](./mrp-ontology-notebook.md#competency-questions)
+The 24 questions from the [acquisition notebook](./mrp-ontology-notebook.md#competency-questions)
 and [OWL design notebook](./mrp-owl-design-notebook.md#additional-competency-questions-for-uncovered-design-decisions)
 are grouped by primary business concern. Some questions span groups. Evidence
 IDs refer to the [source evidence](./mrp-source-evidence.json); its page
@@ -22,6 +22,8 @@ questions until reviewed data exists.
 | CQ12 | How do RCCP and CRP differ in scope? | RCCP is a high-level pre-MRP check; CRP computes detailed capacity by work center and period; E26–E27. | Gap: capacity methods and measures are excluded. |
 | CQ16 | Can a BOM path alone calculate required quantities? | No; a path establishes reachability, not arithmetic, unit conversion or time-phased MRP; E16 supplies quantity context. | Partial: BOM lines and quantities exist; roll-up, versions, units and planning rules require implementation. |
 | CQ19 | Which planning method, inputs, forecast and lead-time assumptions were used in a particular run? | Not established for a real run. E13–E14 and E22 describe concepts. | Partial: some MRP input links exist; forecasts, lead times and assumption/version records are absent. |
+| CQ23 | Which source demand–supply links connect a given demand to supply, with their original endpoint types and identifiers? | The [source schema](../../../ontology/erp/ddl/dbo.DEMAND_SUPPLY_LINK.sql) has separate endpoint fields; actual links and code meanings remain unverified. | Gap: typed source-link records and endpoint resolution are absent. |
+| CQ24 | What quantities are allocated, received and issued on each demand–supply link, and what remains unresolved? | The source schema contains distinct quantity columns; units and lifecycle semantics remain unverified. | Gap: link records, units and resolution rules are absent; do not infer completed fulfillment. |
 
 ## Inventory
 

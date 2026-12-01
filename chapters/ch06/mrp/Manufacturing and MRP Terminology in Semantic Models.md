@@ -1,4 +1,5 @@
 **Manufacturing and Manufacturing Resource Planning Terminology Used in Semantic Models**
+...
 
 *Ontologies, Taxonomies, Knowledge Graphs, and Semantic Layers for the Modern Factory*
 

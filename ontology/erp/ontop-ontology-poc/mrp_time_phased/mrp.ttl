@@ -1,0 +1,44 @@
+@prefix mrp: <http://example.org/mrp-time-phased#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/mrp-time-phased> a owl:Ontology ;
+    rdfs:label "Time-phased MRP pilot" ;
+    rdfs:comment "Planning results are recommendations, not ERP orders or physical events." .
+
+mrp:PlanningRun a owl:Class .
+mrp:ItemPlan a owl:Class .
+mrp:BucketPlan a owl:Class .
+mrp:PlannedRelease a owl:Class ;
+    rdfs:comment "A calculated recommendation; not evidence of an actual release." .
+mrp:DemandContribution a owl:Class ;
+    rdfs:comment "Derived component requirement from a parent planned release." .
+
+mrp:hasItemPlan a owl:ObjectProperty ; rdfs:domain mrp:PlanningRun ; rdfs:range mrp:ItemPlan .
+mrp:hasBucket a owl:ObjectProperty ; rdfs:domain mrp:ItemPlan ; rdfs:range mrp:BucketPlan .
+mrp:hasRelease a owl:ObjectProperty ; rdfs:domain mrp:ItemPlan ; rdfs:range mrp:PlannedRelease .
+mrp:hasContribution a owl:ObjectProperty ; rdfs:domain mrp:ItemPlan ; rdfs:range mrp:DemandContribution .
+mrp:fromRelease a owl:ObjectProperty ; rdfs:domain mrp:DemandContribution ; rdfs:range mrp:PlannedRelease .
+mrp:forBucket a owl:ObjectProperty ; rdfs:range mrp:BucketPlan .
+mrp:runId a owl:DatatypeProperty ; rdfs:range xsd:string .
+mrp:snapshotId a owl:DatatypeProperty ; rdfs:range xsd:string .
+mrp:policyId a owl:DatatypeProperty ; rdfs:range xsd:string .
+mrp:itemId a owl:DatatypeProperty ; rdfs:range xsd:string .
+mrp:siteId a owl:DatatypeProperty ; rdfs:range xsd:string .
+mrp:unit a owl:DatatypeProperty ; rdfs:range xsd:string .
+mrp:safetyStock a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:leadWeeks a owl:DatatypeProperty ; rdfs:range xsd:integer .
+mrp:bucketStart a owl:DatatypeProperty ; rdfs:range xsd:date .
+mrp:bucketEndExclusive a owl:DatatypeProperty ; rdfs:range xsd:date .
+mrp:openingBalance a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:independentDemand a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:dependentDemand a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:scheduledReceipts a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:netRequirement a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:plannedReceipt a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:projectedAvailable a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:releaseDate a owl:DatatypeProperty ; rdfs:range xsd:date .
+mrp:quantity a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:usagePer a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+mrp:beforeHorizon a owl:DatatypeProperty ; rdfs:range xsd:boolean .

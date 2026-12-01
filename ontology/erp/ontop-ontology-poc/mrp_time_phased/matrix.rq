@@ -1,0 +1,15 @@
+PREFIX mrp: <http://example.org/mrp-time-phased#>
+
+SELECT ?runId ?snapshotId ?policyId ?siteId ?itemId ?unit ?start ?end
+       ?opening ?demand ?dependent ?supply ?net ?receipt ?projected
+WHERE {
+  ?run a mrp:PlanningRun ; mrp:runId ?runId ; mrp:snapshotId ?snapshotId ;
+       mrp:policyId ?policyId ; mrp:hasItemPlan ?item .
+  ?item mrp:siteId ?siteId ; mrp:itemId ?itemId ; mrp:unit ?unit ; mrp:hasBucket ?bucket .
+  ?bucket mrp:bucketStart ?start ; mrp:bucketEndExclusive ?end ;
+          mrp:openingBalance ?opening ; mrp:independentDemand ?demand ;
+          mrp:dependentDemand ?dependent ; mrp:scheduledReceipts ?supply ;
+          mrp:netRequirement ?net ; mrp:plannedReceipt ?receipt ;
+          mrp:projectedAvailable ?projected .
+}
+ORDER BY ?siteId ?itemId ?start

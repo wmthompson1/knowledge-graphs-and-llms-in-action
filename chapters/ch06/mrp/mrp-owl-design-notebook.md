@@ -147,6 +147,69 @@ by an agent over some period. Neither role need be an intrinsic, permanent
 type of the agent. Review whether the intended ontology prefers roles as
 classes on agents or separate assignment individuals before committing.
 
+## Proposed corpus architecture policy: demand–supply links
+
+**Status: proposed, pending source-system and SME review.** The proposal is
+recorded as P-04 in the [corpus architecture policy](./Corpus-Architecture-Policy.md);
+this section retains its supporting evidence and design implications.
+
+> **Demand–Supply–Link is a first-class planning construct.** Preserve each
+> source link as its own identifiable record, including the original demand
+> and supply types and endpoint identifiers. Do not replace it with a direct
+> customer-order→work-order, operation→purchase-order, or
+> forecast→planned-order edge that loses those details. A convenience edge,
+> if later needed, must be derived from and traceable to the preserved link.
+
+### Source evidence and mentions
+
+| ID | Source evidence / location | Context and confidence |
+| --- | --- | --- |
+| V01 | The local [VISUAL DDL](../../../ontology/erp/ddl/dbo.DEMAND_SUPPLY_LINK.sql) declares `DEMAND_TYPE`, `DEMAND_BASE_ID`, `SUPPLY_TYPE`, `SUPPLY_BASE_ID`, and `ID` as the primary key. | Schema evidence: these columns exist; the DDL alone does not define code values or prove endpoint resolution. A page number is not applicable. |
+| V02 | The same DDL includes site and optional lot, split, sub, sequence and number fields on both sides, as well as `ALLOCATED_QTY`, `RECEIVED_QTY`, `ISSUED_QTY`, `SUPPLY_MODE` and `CREATE_DATE`. | Schema evidence: retain source values and nullability; it does not by itself establish units or business meaning of each amount. |
+| V03 | The generated [OBDA mapping](../../../ontology/erp/schema/pm_folder/erp-obda.obda.txt) maps a `DemandSupplyLink` with those type, identifier and quantity fields. | Mapping evidence, not proof of actual source records or resolved demand/supply endpoints; its explicit object links are to sites. |
+| V04 | The separate [customer-order demand guide](../../ch03/librarian/my-mrp-kb/03-customer-order-demand/Customer%20Order%20Demand%20-%20Aerospace%20MRP.md#page-7-demand--supply-linkage) describes a customer-order-line to work-order scenario and says its synthetic database lacks the link table. | The guide is a secondary account; its synthetic results do not demonstrate a VISUAL join. |
+| V05 | The user described `CO` as customer order, `WO` as work order, and three possible demand/supply examples. | User-provided domain knowledge; exact code meanings, allowed pairs and endpoint joins remain to be independently verified against the relevant VISUAL version and data dictionary. |
+
+The source-layer mentions `DEMAND_SUPPLY_LINK`, `DEMAND_TYPE` and
+`SUPPLY_TYPE` are kept as written. Proposed semantic concepts are
+`DemandSupplyLink`, demand endpoint and supply endpoint; their precise
+classes and OWL properties are not yet approved. The type strings and
+identifiers belong to the link and must not be discarded during resolution.
+In particular, one endpoint's source identifiers are not sufficient evidence
+for an `owl:sameAs` assertion or a cross-system identity merge.
+
+The following are **illustrative candidates**, not verified rows or a list of
+allowed type combinations:
+
+| Demand | Supply | Basis / status |
+| --- | --- | --- |
+| Customer order | Work order | User proposal and V04's secondary description; `CO`/`WO` interpretation and joins pending verification. |
+| Operation | Purchase order | User proposal for outsourced processing; source type codes and join path pending verification. |
+| Forecast | Planned order | User proposal; source type codes and join path pending verification. |
+
+A conceptual direction is `Demand ← DemandSupplyLink → Supply`. Demand and
+supply may be **roles in a particular planning context**, rather than
+permanent, disjoint types of the underlying document or operation. A source
+link or allocation does not alone prove completed fulfillment, delivery or
+causation. Preserve the allocated, received and issued quantities separately
+and determine their units and lifecycle semantics before calculating coverage.
+
+### Review and existing draft impact
+
+- Verify codes, allowed type pairs, join keys, site scope, null handling and
+  quantity/unit semantics against authoritative VISUAL documentation and
+  representative records; retain source version and provenance.
+- Preserve `ID` and both sides' available source fields even when an endpoint
+  cannot yet be resolved. Do not fabricate a target entity or drop unresolved
+  rows.
+- The minimal draft's `fulfillsRequirement` is only a provisional direct
+  property; it is **not** an adequate replacement for a typed
+  `DemandSupplyLink`. Revisit or derive it only after the link representation
+  and its semantics are reviewed. The current Turtle draft does not yet model
+  this link; no new OWL axioms or operational assertions are made here.
+- Existing generic `PeggingLink` and the VISUAL source link may be related,
+  but are not declared equivalent without evidence.
+
 ## Candidate object and datatype property design
 
 This is a focused design for the main questions, not a full property
@@ -195,6 +258,8 @@ real operations.
 | CQ20 | When was a particular item or lot work in process? | State assignment and interval, not a permanent item subclass; E10 gives no actual item. |
 | CQ21 | Which reasoner checked which ontology version, and with what result? | Model a validation activity and result separately if needed; E35 is an instruction, not a run. |
 | CQ22 | Which source passage and mention support a proposed or reviewed assertion? | Separate source, passage, mention, assertion, resolution and review status; E34 and evidence records. |
+| CQ23 | Which source demand–supply links connect a given demand to supply, with their original endpoint types and identifiers? | V01–V03 provide source schema and mapping; actual links, code meanings and endpoint resolution are not established. |
+| CQ24 | What quantities are allocated, received and issued on each demand–supply link, and what remains unresolved? | V02 identifies distinct columns; units, lifecycle semantics and any coverage calculation require verification. |
 
 ## Test scenarios before formalizing
 

@@ -35,6 +35,10 @@ paths alone do not compute multilevel requirements. The name
 `fulfillsRequirement` is provisional and must not be interpreted as proof
 that a requirement has actually been fulfilled.
 
+The [proposed demand–supply link policy](./mrp-owl-design-notebook.md#proposed-corpus-architecture-policy-demandsupply-links)
+requires preserving each source link and its demand/supply types. This draft
+does not yet represent that link; `fulfillsRequirement` must not replace it.
+
 ## Proposed interpretation and evidence
 
 These are intended uses for review, **not asserted global domains/ranges**.
@@ -58,6 +62,8 @@ not OWL datatype range axioms in the draft.
 
 - CQ08–CQ10 need review events, dated status, pegging, demand and additional
   supply data; a planned order alone cannot answer them.
+- CQ23–CQ24 need source-specific demand–supply links, endpoint types and
+  identifiers, quantities and verified resolution rules; these are absent.
 - CQ11 has only a simple direct-next relation; branches, repeated steps and
   routing-specific ordering are not modeled.
 - CQ12–CQ15 and CQ19–CQ21 need capacity, metrics, policies, part

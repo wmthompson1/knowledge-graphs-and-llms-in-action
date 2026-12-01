@@ -15,6 +15,10 @@ single source of truth; Ontop is a *publishing* layer on top of it.
 > app, the Gradio UI, ArangoDB, or SolderEngine. It writes nothing. It only
 > *reads* the manufacturing database (via a read-only snapshot).
 
+The separate [time-phased MRP pilot](./mrp_time_phased/README.md) combines
+source-requirement parity queries with an illustrative local planning graph.
+Its calculator is not connected to the ERP or part of Ontop.
+
 ---
 
 ## What this proves

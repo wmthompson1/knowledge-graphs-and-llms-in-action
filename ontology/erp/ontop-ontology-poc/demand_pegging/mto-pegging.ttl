@@ -1,0 +1,45 @@
+@prefix mto: <http://example.org/mto-pegging#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/mto-pegging> a owl:Ontology ;
+    rdfs:label "Visual demand-supply link pilot" ;
+    rdfs:comment "Candidate source-backed links; not a hard-pegging or fulfillment assertion." .
+
+mto:CustomerOrder a owl:Class ; rdfs:label "Customer order" .
+mto:CustomerOrderLine a owl:Class ; rdfs:label "Customer order line" .
+mto:WorkOrder a owl:Class ; rdfs:label "Work order" .
+mto:DemandSupplyLink a owl:Class ; rdfs:label "Demand-supply link" ;
+    rdfs:comment "A source link record; it does not by itself establish hard pegging or fulfillment." .
+
+mto:hasLine a owl:ObjectProperty ;
+    rdfs:domain mto:CustomerOrder ; rdfs:range mto:CustomerOrderLine .
+mto:demandLine a owl:ObjectProperty ;
+    rdfs:domain mto:DemandSupplyLink ; rdfs:range mto:CustomerOrderLine ;
+    rdfs:comment "Resolved customer order line of this source link." .
+mto:supplyWorkOrder a owl:ObjectProperty ;
+    rdfs:domain mto:DemandSupplyLink ; rdfs:range mto:WorkOrder ;
+    rdfs:comment "Resolved work order endpoint of this source link, not proof of fulfillment." .
+mto:isDemandOfLink a owl:ObjectProperty ;
+    owl:inverseOf mto:demandLine ;
+    rdfs:domain mto:CustomerOrderLine ; rdfs:range mto:DemandSupplyLink .
+mto:isSupplyOfLink a owl:ObjectProperty ;
+    owl:inverseOf mto:supplyWorkOrder ;
+    rdfs:domain mto:WorkOrder ; rdfs:range mto:DemandSupplyLink .
+
+mto:linkId a owl:DatatypeProperty ; rdfs:domain mto:DemandSupplyLink ; rdfs:range xsd:integer .
+mto:orderNumber a owl:DatatypeProperty ; rdfs:domain mto:CustomerOrder ; rdfs:range xsd:string .
+mto:customerCode a owl:DatatypeProperty ; rdfs:domain mto:CustomerOrder ; rdfs:range xsd:string .
+mto:lineNumber a owl:DatatypeProperty ; rdfs:domain mto:CustomerOrderLine ; rdfs:range xsd:integer .
+mto:partNumber a owl:DatatypeProperty ; rdfs:domain mto:CustomerOrderLine ; rdfs:range xsd:string .
+mto:orderedQuantity a owl:DatatypeProperty ; rdfs:domain mto:CustomerOrderLine ; rdfs:range xsd:decimal .
+mto:promisedDate a owl:DatatypeProperty ; rdfs:domain mto:CustomerOrderLine ; rdfs:range xsd:date .
+mto:workOrderType a owl:DatatypeProperty ; rdfs:domain mto:WorkOrder ; rdfs:range xsd:string .
+mto:workOrderBase a owl:DatatypeProperty ; rdfs:domain mto:WorkOrder ; rdfs:range xsd:string .
+mto:workOrderLot a owl:DatatypeProperty ; rdfs:domain mto:WorkOrder ; rdfs:range xsd:string .
+mto:workOrderSplit a owl:DatatypeProperty ; rdfs:domain mto:WorkOrder ; rdfs:range xsd:string .
+mto:workOrderSub a owl:DatatypeProperty ; rdfs:domain mto:WorkOrder ; rdfs:range xsd:string .
+mto:workOrderStatus a owl:DatatypeProperty ; rdfs:domain mto:WorkOrder ; rdfs:range xsd:string ;
+    rdfs:comment "Source status code; its business meaning requires verification." .
+mto:scheduledFinishDate a owl:DatatypeProperty ; rdfs:domain mto:WorkOrder ; rdfs:range xsd:date .

@@ -1,0 +1,21 @@
+{
+  "run_id": "illustrative-run",
+  "snapshot_id": "synthetic-not-erp",
+  "policy_id": "weekly-lot-for-lot-calendar-weeks-v1",
+  "site_id": "EXAMPLE",
+  "start_date": "2026-01-05",
+  "weeks": 6,
+  "items": [
+    {
+      "id": "ASM-100", "unit": "each", "opening": "50", "safety": "10", "lead_weeks": 2,
+      "demand": ["20", "15", "40", "10", "30", "25"],
+      "receipts": ["0", "30", "0", "0", "0", "0"]
+    },
+    {
+      "id": "CMP-502", "unit": "each", "opening": "5", "safety": "0", "lead_weeks": 2,
+      "demand": ["0", "0", "0", "0", "0", "0"],
+      "receipts": ["0", "15", "0", "0", "0", "0"]
+    }
+  ],
+  "bom": [{"parent": "ASM-100", "component": "CMP-502", "qty_per": "2"}]
+}

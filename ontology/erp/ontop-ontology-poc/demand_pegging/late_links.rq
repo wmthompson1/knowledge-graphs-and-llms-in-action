@@ -1,0 +1,20 @@
+PREFIX mto: <http://example.org/mto-pegging#>
+
+SELECT ?linkId ?orderNumber ?customerCode ?lineNumber ?partNumber ?promisedDate
+       ?workOrderType ?workOrderBase ?workOrderLot ?workOrderSplit ?workOrderSub
+       ?workOrderStatus ?scheduledFinishDate
+WHERE {
+  ?link a mto:DemandSupplyLink ; mto:linkId ?linkId ;
+        mto:demandLine ?line ; mto:supplyWorkOrder ?wo .
+  ?order a mto:CustomerOrder ; mto:orderNumber ?orderNumber ;
+         mto:customerCode ?customerCode ; mto:hasLine ?line .
+  ?line mto:lineNumber ?lineNumber ; mto:promisedDate ?promisedDate .
+  OPTIONAL { ?line mto:partNumber ?partNumber }
+  ?wo mto:workOrderType ?workOrderType ; mto:workOrderBase ?workOrderBase ;
+      mto:workOrderLot ?workOrderLot ; mto:workOrderSplit ?workOrderSplit ;
+      mto:workOrderSub ?workOrderSub ; mto:workOrderStatus ?workOrderStatus ;
+      mto:scheduledFinishDate ?scheduledFinishDate .
+  FILTER ((?workOrderStatus = "F" || ?workOrderStatus = "R") &&
+          ?scheduledFinishDate > ?promisedDate)
+}
+ORDER BY ?promisedDate ?orderNumber ?lineNumber ?linkId
