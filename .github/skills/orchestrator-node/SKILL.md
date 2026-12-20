@@ -1,8 +1,8 @@
 ---
+name: orchestrator-node
 description: Add or modify a LangGraph node and wire it into the orchestrator graph
-agent: agent
+disable-model-invocation: true
 ---
-
 Update the orchestrator in the root modules: ${input:change:Describe the node or routing change}
 
 - Extend the state in [state.py](../../state.py) if new keys are needed.
