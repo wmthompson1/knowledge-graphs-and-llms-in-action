@@ -141,6 +141,69 @@ references, while the mosaic publisher checks source consistency and snapshot
 counts. These checks are useful but do not implement the proposed approval
 workflow or prove live-source parity.
 
+## Competency-Question-Driven Development
+
+Corpus shall develop its SQL metadata semantic layer and Ontology Mosaic through incremental, competency-question-driven knowledge engineering.
+
+Each competency question shall identify the required source metadata, business concepts, mappings, and validation criteria.
+
+Metadata Application Profiles shall govern contextual vocabulary, constraints, provenance, and semantic quality.
+
+Implementation increments shall be considered complete only when the competency question can be answered through a validated query mechanism, with limitations explicitly documented.
+
+The development process shall preserve authoritative ERP schema definitions, distinguish verified relationships from inferred semantics, and prevent unauthorized exposure of sensitive information.
+
+## Proposed Windows production transition
+
+The production target is Windows, PowerShell, and Python. This section sets
+the proposed transition criteria; it does not claim Windows compatibility or
+authorize production deployment. The existing proof of concept includes
+Linux/shell-oriented instructions, such as the [knowledge loop](../../../kb/ontology_pipeline/README.md)
+and [SQLMesh topology fixture](../../../Utilities/SQLMesh/erp_topology/README.md).
+Some repository workflows already document PowerShell commands, but they do
+not establish end-to-end Windows support.
+
+- **Inventory and scope.** Identify the ontology pipeline entry points,
+  shell scripts, Make targets, dependencies, services, configuration, and
+  runtime state needed for the approved production workflow. Retain the POC
+  until the replacement is verified; do not assume every repository example
+  must be migrated.
+- **Portable execution.** Keep domain and validation logic in Python and use
+  PowerShell for Windows orchestration. Replace shell-specific activation,
+  environment variables, path handling, process control, and command chaining
+  with tested Windows equivalents. Check native-process exit codes and surface
+  failures; do not silently continue after a failed step.
+- **Dependencies and state.** Approve and pin compatible Python, PowerShell,
+  SQLMesh, database drivers, Ontop/Java, RDFLib, OWL-RL, pySHACL, and service
+  versions as applicable. Define supported installation and upgrade procedures,
+  Windows paths and file permissions, configuration, persistence, backup,
+  recovery, and least-privilege service identities. Review Linux-specific
+  permission checks and runtime assumptions rather than assuming equivalent
+  Windows protection.
+- **Preserve contracts.** Keep existing ontology IRIs, mapping semantics,
+  composite keys, query identifiers, provenance, and source/semantic
+  boundaries. Verify path casing, Unicode, line endings, and byte-based
+  fingerprints: a platform conversion must not silently invalidate existing
+  identifiers or change their meaning. Any required migration or versioned ID
+  change needs an explicit compatibility and rollback plan.
+- **Security and operations.** Use approved Windows secret storage and access
+  controls; do not put credentials or unmasked PII in scripts, logs, or
+  artifacts. Define monitoring, failure reporting, audit, backup, and
+  restoration procedures. Production access to ERP remains read-only unless
+  separately authorized; ontology tooling must not change its schema.
+- **Acceptance and rollout.** On the approved Windows environment, test
+  installation, command failures, restart and recovery, representative
+  competency questions, mapping and registry behavior, OWL reasoning, and
+  SHACL validation. Compare results with the POC on the same synthetic
+  fixtures, including identifier and provenance checks. Test live ERP parity
+  separately on an authorized stable snapshot, with source and SME review.
+  Record results and obtain operational, security, and domain approvals
+  before a staged rollout; maintain a tested rollback path.
+
+The Windows and PowerShell versions, native versus container-hosted services,
+dependency distribution, deployment location, scheduling, and ownership are
+decisions for approval. Selecting them does not by itself authorize a new
+directory layout or production access.
 
 ## Registry and validation scope
 
