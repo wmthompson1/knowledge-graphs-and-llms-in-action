@@ -1,4 +1,4 @@
-# Corpus Architecture Policy
+# Corpus Architecture Policy Version 3.01
 
 Status: working policy and architectural baseline. The governance controls and
 extensions identified as proposed below require approval; this document does
@@ -153,6 +153,104 @@ Implementation increments shall be considered complete only when the competency 
 
 The development process shall preserve authoritative ERP schema definitions, distinguish verified relationships from inferred semantics, and prevent unauthorized exposure of sensitive information.
 
+## Knowledge Loop and Ontology Pipeline: Architectural References
+
+The Corpus knowledge loop and ontology pipeline shall maintain a curated
+collection of architectural and technical references that may inform semantic
+modeling, ontology alignment, metadata application profiles, knowledge
+representation, validation, and pipeline implementation.
+
+External references are supporting architectural guidance, not authoritative
+implementation requirements. Keep references separate from approved
+architectural decisions. Adoption of a referenced approach requires evaluation
+against this policy, the authoritative ERP schema, established semantic
+boundaries, and applicable governance requirements.
+
+The governing progression is:
+
+**External research → Architectural evaluation → Proposed specification →
+Validation → Approval → Implementation**
+
+This distinction is particularly important as knowledge-loop POC capabilities
+migrate into the Windows production-target repository.
+
+### Reference record
+
+Each reference shall document:
+
+| Attribute | Purpose |
+| --- | --- |
+| Reference ID | Unique identifier |
+| Source | Publication and original URL |
+| Architectural relevance | Connection to the Corpus knowledge loop |
+| Concepts | Relevant ontology or semantic architecture concepts |
+| Implementation implications | Potential design or functional requirements |
+| Validation | Evidence needed before adoption |
+| Status | Reference, evaluated, proposed, or approved |
+
+### Reference 001
+
+| Attribute | Value |
+| --- | --- |
+| Reference ID | REF-001 |
+| Title | From Meaning to Insights: Decoding |
+| Source | NAnalyticsMind, Substack — [View article](https://nanalyticsmind.substack.com/p/from-meaning-to-insights-decoding?r=5uctp&utm_medium=ios&shareImageVariant=template_none) |
+| Architectural relevance | Candidate architectural input for the Corpus knowledge loop and ontology pipeline; specific relevance remains to be evaluated. |
+| Concepts | Semantic meaning, knowledge representation, and insight derivation are candidate concepts; the publication's detailed recommendations remain unverified. |
+| Implementation implications | None adopted. Potential requirements require review of the full article and evaluation against repository evidence. |
+| Validation | Retrieve and review the full article; identify concrete claims, technical recommendations, applicability, evidence, limitations, and policy impacts; compare any proposal with authoritative source artifacts and existing pipeline behavior. |
+| Status | Reference |
+
+The publication was located, but its full content was not retrieved during the
+initial review. It shall not be used to establish technical recommendations,
+requirements, or approved architecture until its content has been evaluated.
+
+## Migration
+
+Corpus development frequently begins in proof-of-concept (POC) repositories
+before functionality is incorporated into the production-target repository,
+which uses Windows, PowerShell, and Python. Migration is a recurring activity,
+particularly for ERP metadata applications, semantic layers, and knowledge-loop
+components.
+
+### Reasons for POC development
+
+POCs provide controlled environments to isolate specific constraints, use
+synthetic datasets or structures without production ERP access, evaluate
+alternative architectures, and develop knowledge-loop components incrementally.
+
+### Migration specification and governance
+
+Proposed, pending approval: this policy shall be the authoritative location
+for POC-to-production migration functional specifications. Each specification
+should identify:
+
+- **Source and destination:** POC repository, affected components, and intended
+  production-target integration.
+- **Functional scope:** capabilities to migrate and expected behavior.
+- **Dependencies:** runtimes, external services, and integration points.
+- **Architectural compatibility:** Windows, PowerShell, and Python adaptations.
+- **Semantic integrity:** ERP schema authority, ontology mappings,
+  identifiers, and provenance to preserve.
+- **Validation:** acceptance criteria, regression tests, and evidence needed
+  to establish functional equivalence and document remaining limitations.
+- **Migration status:** proposed, approved, in progress, validated, or completed.
+
+### Migration boundaries
+
+Migration shall preserve these architectural boundaries:
+
+- Ontology tooling and agents must not modify the authoritative ERP schema.
+- Synthetic structures must not be presented as verified production structures.
+- Semantic mappings and provenance relationships must remain traceable.
+- Credentials, secrets, and unmasked personal information must remain protected.
+- Transfer to the production-target repository alone does not establish
+  production readiness.
+
+Specifications must distinguish proposed functionality from implemented,
+validated, and approved capabilities. The following Windows transition section
+sets out proposed technical and rollout criteria.
+
 ## Proposed Windows production transition
 
 The production target is Windows, PowerShell, and Python. This section sets
@@ -204,6 +302,252 @@ The Windows and PowerShell versions, native versus container-hosted services,
 dependency distribution, deployment location, scheduling, and ownership are
 decisions for approval. Selecting them does not by itself authorize a new
 directory layout or production access.
+
+## Proposed ontology consistency validation
+
+Status: **proposed, not implemented or approved**. No repository-integrated
+ROBOT profile or general OWL consistency gate has been established. The
+existing OWL-RL work-order fixture tests and selected SHACL checks do not
+establish ontology-wide consistency or profile conformance.
+
+### Validation units, profiles, and reasoners
+
+The following are proposed validation units. Each selected unit must pass before
+its own publication or production use; an unrelated POC that is not part of a
+release is not automatically a release blocker. The release manifest must
+identify the exact entry points, imported ontologies, approved profile, reasoner,
+and artifact versions. Validate each selected unit and its actual import closure,
+then validate any explicitly composed release ontology as a separate unit.
+Do not merge unrelated namespaces or alternate implementations by default.
+
+| Unit requiring a check when selected | Observed axioms and profile status | Proposed reasoner selection |
+| --- | --- | --- |
+| Generated [ERP schema](../../../ontology/erp/schema/erp-schema.ttl), and [ERP views](../../../ontology/erp/schema/erp-views.ttl) if included | Generated table/column vocabulary; no profile conformance has been established. QL is a candidate target where used with Ontop, not a verified profile. | Test ELK only if the selected closure passes EL validation and the pinned ELK supports its axioms and datatypes; otherwise assess HermiT after DL validation and performance testing. |
+| [Work-order mosaic](../../../ontology/erp/schema/work-order-mosaic.ttl), with the ERP vocabulary it uses | The OWL axioms include equivalent intersections, literal `hasValue` restrictions, and disjoint classes; the file also contains SHACL shapes. OWL-RL fixture reasoning exists, but an OWL profile is unverified. | Evaluate the complete OWL axiom set against EL and the selected ELK version; use HermiT if DL validation succeeds and the required reasoning is unsupported by ELK. Do not equate OWL-RL fixture results with either profile certification or general consistency. |
+| [Manufacturing domain entry point](../../../Manufacturing-Domain-Module/mfg.ttl) and its [quality](../../../Manufacturing-Domain-Module/quality.ttl) and [finance](../../../Manufacturing-Domain-Module/finance.ttl) imports | The files declare an intended OWL DL design, but DL conformance is unverified. They contain cardinality and universal restrictions; quality also contains a union. These constructs are not all in EL. | HermiT is the initial candidate after syntax, import closure, and DL validation pass. ELK alone is unsuitable for the full stated axiom set. |
+| [Unified manufacturing](../../../ontology/mfg/mfg-unified.ttl) and imported [planning semantics](../../../ontology/mfg/planning-semantics.ttl); the separate [manufacturing](../../../ontology/mfg/manufacturing.ttl) and [quality](../../../ontology/mfg/quality.ttl) vocabularies when selected | The unified, manufacturing, and quality files contain universal restrictions outside EL. Profiles and combined-module compatibility are unverified. | Prefer HermiT after DL validation for a closure containing those restrictions. The planning vocabulary alone may be an ELK candidate only after profile and tool-capability checks. |
+| [Manufacturing graph vocabulary](../../ch03/Data_Models/Manufacturing/ontology/manufacturing.ttl) | Contains inverse properties and union class expressions outside EL; profile unverified. Its separate SHACL file is a data-quality artifact, not a substitute for OWL checking. | HermiT is the initial candidate after DL validation; ELK alone is unsuitable for these axioms. |
+| [Minimal MRP candidate](./mrp-minimal-candidate.owl.ttl) | The draft explicitly makes no profile-conformance claim and contains only two provisional subclass axioms beyond declarations. It remains unapproved. | ELK is a candidate after EL profile and capability checks; HermiT is an alternative if the approved closure requires DL expressivity. |
+| Selected [Ontop showcase vocabularies](../../../ontology/erp/ontop-ontology-poc/ontology/), [time-phased MRP vocabulary](../../../ontology/erp/ontop-ontology-poc/mrp_time_phased/mrp.ttl), and [pegging pilot vocabulary](../../../ontology/erp/ontop-ontology-poc/demand_pegging/mto-pegging.ttl) | These are separate POCs. The on-time delivery file describes itself as QL, but this review did not verify conformance. The pegging vocabulary declares inverse properties. | Check each selected closure independently. ELK is conditional on EL and supported features; an inverse-property closure needs a different suitable reasoner, such as HermiT after DL validation. |
+
+OWL 2 EL, QL, and RL are distinct profiles, not levels of a single hierarchy.
+Profile-check the exact closure and the pinned reasoner's supported features
+before choosing a reasoner; an EL profile result alone does not establish that
+a particular ELK version implements every needed inference. An Ontop-facing
+closure also needs its own QL/profile and Ontop compatibility checks. A
+successful HermiT run does not establish that Ontop supports every axiom.
+The [W3C profiles specification](https://www.w3.org/TR/owl2-profiles/) and
+[Ontop ontology guidance](https://ontop-vkg.org/guide/concepts.html#ontology)
+describe these limits.
+
+Shapes, OBDA mappings, generated instance data, and catalog metadata require
+their own syntax, mapping, data-quality, and fixture checks. They are not OWL
+TBox modules merely because they are RDF files. If a release combines OWL
+axioms with instance data, additionally check the selected complete ontology
+and data for consistency; do not treat SHACL conformance as OWL consistency.
+
+### Current blockers and evidence
+
+#### Scoped ROBOT evaluation: manufacturing domain
+
+On 2026-12-25, the installed RDFLib 7.6.0 in `.venv-shacl` was used to parse
+the then-unchanged files individually as Turtle. All three failed with
+`Prefix "owl:" not bound` at line 2:
+
+| File | Syntax result and observed constructs |
+| --- | --- |
+| [mfg.ttl](../../../Manufacturing-Domain-Module/mfg.ttl) | **Initial failure.** `owl:` was used before its declaration. The source contains exact, minimum, and maximum cardinalities and universal restrictions. |
+| [quality.ttl](../../../Manufacturing-Domain-Module/quality.ttl) | **Initial failure.** The same prefix problem occurred, and `owl:Restriction` was split across lines 137-138. The source also contains cardinalities, universal restrictions, and a union. |
+| [finance.ttl](../../../Manufacturing-Domain-Module/finance.ttl) | **Initial failure.** The same prefix problem occurred; the source contains cardinalities and universal restrictions. |
+
+For diagnosis only, an in-memory copy with prefix declarations prepended
+parsed for manufacturing and finance; quality still failed until the split
+token was repaired in memory. This diagnostic did not validate the original
+files and initially contradicted the domain README's parse-clean claim.
+The files were subsequently corrected and rechecked as described below.
+Before a reasoner evaluation, test their import closure.
+
+**Targeted syntax corrections:**
+
+- In each of the three files, moved the existing `owl:` prefix declaration
+  before its first use, keeping the namespace IRI unchanged.
+- In `quality.ttl`, replaced the split `owl:Re` / `striction`
+  token with `owl:Restriction` on one line. The neighboring restrictions
+  support this intended spelling.
+- Preserved ontology and version IRIs, imports, and all other statements.
+  These are serialization repairs, not changes to the intended model. Their
+  necessity does not establish that the model is otherwise logically or
+  semantically correct.
+
+On 2026-12-25, RDFLib 7.6.0 was rerun on unchanged files and on separate
+in-memory diagnostic copies. The original files each failed at line 2 with
+an unbound `owl:` prefix. Moving that declaration in memory produced 260
+triples for manufacturing and 256 for finance. Quality still failed at the
+split restriction; repairing that token as well produced 211 triples. The
+manufacturing and finance graphs from the moved-prefix copies were
+isomorphic to copies with the prefix additionally declared at the start.
+These results are individual Turtle parsing results, not validation of the
+source files, imports, OWL profiles, consistency, or domain semantics.
+
+After correction, on 2026-12-25, RDFLib 7.6.0 parsed each on-disk file
+individually: manufacturing **passed** with 260 triples, quality **passed**
+with 211, and finance **passed** with 256. Each graph was isomorphic to its
+original source with only the diagnosed corrections applied in memory; the
+ontology declarations, version IRIs, and import statements also matched.
+This confirms individual Turtle parsing, not import resolution, OWL profile
+conformance, logical consistency, or domain correctness.
+
+The [domain README](../../../Manufacturing-Domain-Module/README.md) specifies
+`mfg.ttl` as the entry point; it imports quality and finance, while finance
+imports manufacturing. Resolve the cyclic closure using
+[catalog-v001.xml](../../../Manufacturing-Domain-Module/catalog-v001.xml).
+The catalog lists the expected IRIs, but resolution by ROBOT has not been
+tested. ROBOT documents that a missing catalog can cause loading to continue
+without it; the proposed runner must explicitly check the catalog and resolved
+closure, and prevent network fallback rather than relying on `--catalog`
+alone. See [ROBOT global options](https://robot.obolibrary.org/global#xml-catalogs).
+
+**Static local-closure check, 2026-12-25:** Using Python's XML parser and
+RDFLib 7.6.0, a local-only traversal from the manufacturing IRI followed
+each `owl:imports` declaration through the catalog, tracked visited IRIs to
+terminate the cycle, parsed each target, and checked that its ontology IRI
+matched the catalog entry. It reached exactly manufacturing, quality, and
+finance: manufacturing imports quality and finance; finance imports
+manufacturing; quality declares no imports. The merged RDF graph contained
+727 triples. This checks the recorded catalog entries and local files; it is
+not an OWLAPI or ROBOT import-resolution test.
+
+The SHA-256 fingerprints of the checked inputs were:
+
+| Input | SHA-256 |
+| --- | --- |
+| `mfg.ttl` | `3f4e31bcf1d1b3db84b566d9047ae625ec5ddfebb27b30dc47a03e692817250c` |
+| `quality.ttl` | `8a17dd5b1c925f85c35bf3bbc5b92fe6a2954004b0c6176b21ef735e5c3d08c3` |
+| `finance.ttl` | `b053b8ea4fe34c4f84ab6f6f3a744dfa488d85db6db56eebf0892db60227df8f` |
+| `catalog-v001.xml` | `b5b8b95da3053dac9e9b56c8b44b9800f666fa68086abfcabecc033352cad4bb` |
+
+**Profile and reasoner assessment:** The intended source axioms include
+cardinality and universal restrictions, and quality includes a union. These
+are outside OWL 2 EL and OWL 2 QL, so ELK alone and a QL-only validator are
+not sufficient for the full intended closure. The files describe an OWL DL
+design, but OWL 2 DL or RL conformance has not been checked and cannot be
+claimed from a successful Turtle parse. After import resolution is verified,
+run `robot validate-profile --profile DL` on the complete
+closure. If it passes, evaluate `robot reason --reasoner HermiT` with the
+same closure; if it fails, report the actual violations for review rather
+than weakening axioms to obtain a pass. Do not select ELK for this closure
+unless a separately approved EL-compatible module is established and checked.
+
+The checked closure also has nine data-property ranges using `xsd:date`
+(three manufacturing, five quality, one finance). `xsd:date` is not listed
+in the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps);
+this is a specific OWL 2 DL and HermiT interoperability concern to investigate
+with the actual pinned validator. The graph also has three `xsd:date`
+annotation literals, which must be evaluated separately from logical data
+property ranges. Do not silently substitute `xsd:dateTime`: a date and a
+date-time are different representations, so any remedy needs a semantic and
+mapping review. This observation is not a ROBOT profile result.
+
+The [ROBOT documentation](https://robot.obolibrary.org/reason) describes
+reasoning as checking consistency and unsatisfiable classes before
+classification. Verify this behavior with the pinned reasoner and actual
+closure; a successful logical check does not prove source-system correctness,
+intended business meaning, data completeness, or Ontop support. OWL's
+open-world semantics also mean cardinality axioms do not replace SHACL
+missing-value checks.
+
+**Proposed acceptance fixtures:** use separate synthetic inputs to demonstrate
+(1) a consistent ontology with satisfiable named classes passes; (2) a named
+class constrained below two disjoint classes is reported unsatisfiable even
+when the ontology has no instance of it; and (3) an individual asserted in
+two disjoint classes makes the ontology inconsistent. Also assert failure for
+a profile violation, a missing import, a missing tool, and a timeout. Capture
+the offending class or individual where reported. Use expected-inference
+tests to identify unintended domain/range classifications; consistency alone
+cannot identify them.
+
+**Environment:** `robot` and `java` were not on this WSL environment's PATH,
+and no ROBOT-named file was found within three levels of `~/tools`. An
+existing local Temurin JRE 17.0.20.1 was executable by absolute path; it is
+Linux evidence, not a Windows installation. No dependencies were installed.
+ROBOT documents Java 11 or later and offers a JAR and Windows batch launcher;
+production must pin and verify approved Windows Java, ROBOT, reasoner, Python,
+and PowerShell versions. See [ROBOT installation](https://robot.obolibrary.org/).
+On the follow-up check, no ROBOT or reasoner JAR was found in the repository
+locations inspected or within five levels of `~/tools`, `~/.m2/repository`,
+`/usr/share/java`, or `/opt` where present. This bounded search does not
+prove that no installation exists elsewhere. No dependency was installed and
+the ROBOT profile, import-loading, and HermiT runs remain pending availability
+of an approved distribution.
+
+The unified manufacturing ontology also declares a planning import; its local
+resolution must be verified rather than assumed.
+
+The other selected files sampled in this inspection parsed individually with
+RDFLib; that is syntax evidence only, not profile, import-closure, or
+consistency evidence. No ROBOT, ELK, or HermiT profile or reasoning run was
+performed. Preserve generated artifacts and fix any discovered issue in its
+reviewed source or generator, not by silently changing the ontology to pass.
+
+### Proposed failure propagation
+
+1. Resolve the declared, versioned import closure with approved local
+   catalogs; fail on missing inputs, unresolved imports, syntax errors, or
+   artifact fingerprint changes. Do not silently fetch substitutes.
+2. Check the selected profile and reasoner compatibility. Run a logical
+   consistency and named-class satisfiability check using the selected
+   reasoner. Missing tools, unsupported axioms, timeouts, profile violations,
+   inconsistency, and unexpected unsatisfiable classes are failures, not passes.
+   Record unexpected inferred types with separate expected-inference tests.
+3. Run applicable SHACL, mapping/parity, and competency tests separately.
+   Fixtures must assert expected outcomes, including negative and unknown
+   cases; a command that only prints a report is not a gate.
+4. The proposed runner must return a nonzero process status and report the
+   failing unit, stage, diagnostic, artifact/import fingerprints, tool
+   versions, and test scope. The caller must propagate failure through the
+   CLI, CI, and Librarian workflow and block approval and activation of that
+   candidate. Keep the previously active snapshot unchanged; do not convert
+   errors, skipped checks, or an empty result into success.
+5. After correction or an explicitly approved scope change, rerun affected
+   units and dependents on unchanged, fingerprinted inputs. Store protected
+   validation evidence and approval separately; a technical pass is neither
+   SME approval nor proof of live ERP parity.
+
+### Windows, PowerShell, and Python operation
+
+The proposed Windows implementation will use a pinned, approved Java runtime
+and ROBOT distribution, or a separately approved equivalent, installed from
+trusted sources. PowerShell will invoke a Python orchestration entry point;
+Python will invoke Java/ROBOT with an argument list, explicit paths, timeouts,
+and checked exit status rather than shell interpolation. Configure approved
+local import catalogs and tool paths; resolve paths with spaces, pin tool and
+ontology versions, and avoid automatic downloads or network import fallback.
+The runner must preflight the catalog and explicitly verify that every
+expected ontology in the cyclic closure resolves to its approved local file;
+a missing catalog or unexpected remote resolution is a failure.
+
+Store reports and temporary output in access-controlled locations, protect
+secrets and personal data, and do not write to ERP. PowerShell must propagate
+the Python process's nonzero exit code to schedulers and CI. The runner must
+stage outputs before activation and never overwrite source ontology files.
+Windows tests must exercise import resolution, valid and deliberately
+inconsistent/unsatisfiable fixtures, profile violations, missing tools,
+timeouts, and unchanged active snapshots after failure. Compare results with
+the same POC fixtures before production approval.
+
+For integration, the proposed gate runs before publication or activation of
+the selected candidate and passes its result to the invoking CLI, CI, or
+Librarian workflow. The existing mosaic publisher is one integration point
+when the mosaic is included; the manufacturing-domain closure is a separate
+validation unit. Recheck candidate and import fingerprints before activation,
+and do not move the active snapshot on failure. SHACL assertions, OBDA checks,
+and competency tests remain separate gates; neither ROBOT nor the current
+print-only SHACL Make target replaces their expected-result checks.
+
+Approval is still needed for the module inventory and compositions, intended
+profile per closure, supported reasoner versions, exceptions, report retention,
+and Windows deployment and ownership. No Windows implementation or rollout is
+authorized by this proposal.
 
 ## Registry and validation scope
 

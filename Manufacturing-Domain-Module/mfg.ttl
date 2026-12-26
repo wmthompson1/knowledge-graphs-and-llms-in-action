@@ -1,3 +1,5 @@
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+
 <https://purl.org/wmthompson/mfg>
     a owl:Ontology ;
     owl:versionIRI <https://purl.org/wmthompson/mfg/1.0.0> ;
@@ -8,7 +10,6 @@
 @prefix mfg:     <https://purl.org/wmthompson/mfg#> .
 @prefix quality: <https://purl.org/wmthompson/quality#> .
 @prefix finance: <https://purl.org/wmthompson/finance#> .
-@prefix owl:     <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
