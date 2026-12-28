@@ -22,6 +22,15 @@
     dcterms:license  <https://creativecommons.org/licenses/by/4.0/> ;
     owl:versionIRI   <https://purl.org/wmthompson/quality/1.0.0> .
 
+dcterms:created a owl:AnnotationProperty .
+dcterms:creator a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+dcterms:title a owl:AnnotationProperty .
+mfg:ProductionEvent a owl:Class .
+mfg:Item a owl:Class .
+mfg:WorkOrder a owl:Class .
+
 ### OBJECT PROPERTIES (NO rdfs:domain)
 quality:hasQualityEvent a owl:ObjectProperty ;
     rdfs:label "has quality event" ;

@@ -305,10 +305,35 @@ directory layout or production access.
 
 ## Proposed ontology consistency validation
 
-Status: **proposed, not implemented or approved**. No repository-integrated
-ROBOT profile or general OWL consistency gate has been established. The
+Status: **POC implementation approved; not a production or publication
+approval**. No repository-integrated ROBOT profile or general OWL consistency
+gate has yet been established. The
 existing OWL-RL work-order fixture tests and selected SHACL checks do not
 establish ontology-wide consistency or profile conformance.
+
+### Approved POC decisions
+
+On 2026-12-27 William Thompson, Corpus Architecture Owner, approved D1–D3
+within these boundaries: evaluate a separately governed reasoning
+representation while preserving canonical authority and separating results;
+review and test minimal declaration corrections only on isolated copies,
+with canonical edits requiring separate approval; and implement the
+five-gate fail-closed validation contract in the POC with positive and
+negative tests and explicit blockers. This does not authorize Windows
+migration, ERP schema changes, production integration, or publication.
+
+On 2026-12-27 the architecture owner additionally approved the eight proposed
+quality-module declaration additions and separately scoped POC projection
+validation. Canonical and projection results remain distinct; this does not
+approve changing the nine canonical date ranges, production integration,
+publication, or calling a projected pass canonical OWL 2 DL compliance.
+
+On 2026-12-27 the architecture owner approved a separately scoped POC
+acceptance boundary: independent projection lineage and projection G4–G5
+must pass, the nine omitted date-range axioms must remain explicit, and
+canonical G4 failure and G5 `NOT_RUN` must not be relabeled as passes. This
+does not authorize production, publication, or treating a projection as the
+canonical ontology.
 
 ### Validation units, profiles, and reasoners
 
@@ -324,7 +349,7 @@ Do not merge unrelated namespaces or alternate implementations by default.
 | --- | --- | --- |
 | Generated [ERP schema](../../../ontology/erp/schema/erp-schema.ttl), and [ERP views](../../../ontology/erp/schema/erp-views.ttl) if included | Generated table/column vocabulary; no profile conformance has been established. QL is a candidate target where used with Ontop, not a verified profile. | Test ELK only if the selected closure passes EL validation and the pinned ELK supports its axioms and datatypes; otherwise assess HermiT after DL validation and performance testing. |
 | [Work-order mosaic](../../../ontology/erp/schema/work-order-mosaic.ttl), with the ERP vocabulary it uses | The OWL axioms include equivalent intersections, literal `hasValue` restrictions, and disjoint classes; the file also contains SHACL shapes. OWL-RL fixture reasoning exists, but an OWL profile is unverified. | Evaluate the complete OWL axiom set against EL and the selected ELK version; use HermiT if DL validation succeeds and the required reasoning is unsupported by ELK. Do not equate OWL-RL fixture results with either profile certification or general consistency. |
-| [Manufacturing domain entry point](../../../Manufacturing-Domain-Module/mfg.ttl) and its [quality](../../../Manufacturing-Domain-Module/quality.ttl) and [finance](../../../Manufacturing-Domain-Module/finance.ttl) imports | In the 2026-12-26 evaluation, the permissively loaded closure failed DL, EL, QL, and RL profile checks; strict loading also failed. It contains cardinality and universal restrictions and a union. | HermiT returned success in a diagnostic run, but is not an approval gate while strict loading and DL validation fail. ELK alone is unsuitable for the full stated axiom set. |
+| [Manufacturing domain entry point](../../../Manufacturing-Domain-Module/mfg.ttl) and its [quality](../../../Manufacturing-Domain-Module/quality.ttl) and [finance](../../../Manufacturing-Domain-Module/finance.ttl) imports | In the 2026-12-26 evaluation, the permissively loaded closure failed DL, EL, QL, and RL profile checks; the pinned strict parser also rejected minimal controls. It contains cardinality and universal restrictions and a union. | HermiT returned success in a diagnostic run, but is not an approval gate while profile and validated lossless-loading requirements remain unresolved. ELK alone is unsuitable for the full stated axiom set. |
 | [Unified manufacturing](../../../ontology/mfg/mfg-unified.ttl) and imported [planning semantics](../../../ontology/mfg/planning-semantics.ttl); the separate [manufacturing](../../../ontology/mfg/manufacturing.ttl) and [quality](../../../ontology/mfg/quality.ttl) vocabularies when selected | The unified, manufacturing, and quality files contain universal restrictions outside EL. Profiles and combined-module compatibility are unverified. | Prefer HermiT after DL validation for a closure containing those restrictions. The planning vocabulary alone may be an ELK candidate only after profile and tool-capability checks. |
 | [Manufacturing graph vocabulary](../../ch03/Data_Models/Manufacturing/ontology/manufacturing.ttl) | Contains inverse properties and union class expressions outside EL; profile unverified. Its separate SHACL file is a data-quality artifact, not a substitute for OWL checking. | HermiT is the initial candidate after DL validation; ELK alone is unsuitable for these axioms. |
 | [Minimal MRP candidate](./mrp-minimal-candidate.owl.ttl) | The draft explicitly makes no profile-conformance claim and contains only two provisional subclass axioms beyond declarations. It remains unapproved. | ELK is a candidate after EL profile and capability checks; HermiT is an alternative if the approved closure requires DL expressivity. |
@@ -346,298 +371,44 @@ TBox modules merely because they are RDF files. If a release combines OWL
 axioms with instance data, additionally check the selected complete ontology
 and data for consistency; do not treat SHACL conformance as OWL consistency.
 
-### Current blockers and evidence
+### Manufacturing-domain evaluation summary
 
-#### Scoped ROBOT evaluation: manufacturing domain
+The controlled ROBOT evaluation found that the manufacturing closure fails
+OWL 2 DL, EL, QL, and RL profile checks and cannot be loaded with the pinned
+OWLAPI strict parser. A permissive HermiT run was diagnostic only and is not
+a publication approval. Architectural review must resolve date semantics,
+module references, declaration governance, and strict-parser compatibility
+before any ontology change or production gate integration. Fail-closed,
+complete loading is an approved POC requirement, but the pinned ROBOT `--strict` flag is not
+suitable as an unconditional acceptance requirement for the tested inputs:
+it rejects independently loaded controls. Neither permissive ROBOT nor the
+independent experimental loader is an approved substitute. Profile checks must
+use the fingerprinted source closure, not a silently altered reserialization.
+The detailed evidence,
+commands, and remediation plan are in the
+[ROBOT evaluation](./Corpus-Framework%201041%20-%20ROBOT%20for%20the%20Corpus%20Semantic%20Compiler%20%28md%29.md).
 
-On 2026-12-25, the installed RDFLib 7.6.0 in `.venv-shacl` was used to parse
-the then-unchanged files individually as Turtle. All three failed with
-`Prefix "owl:" not bound` at line 2:
-
-| File | Syntax result and observed constructs |
-| --- | --- |
-| [mfg.ttl](../../../Manufacturing-Domain-Module/mfg.ttl) | **Initial failure.** `owl:` was used before its declaration. The source contains exact, minimum, and maximum cardinalities and universal restrictions. |
-| [quality.ttl](../../../Manufacturing-Domain-Module/quality.ttl) | **Initial failure.** The same prefix problem occurred, and `owl:Restriction` was split across lines 137-138. The source also contains cardinalities, universal restrictions, and a union. |
-| [finance.ttl](../../../Manufacturing-Domain-Module/finance.ttl) | **Initial failure.** The same prefix problem occurred; the source contains cardinalities and universal restrictions. |
-
-For diagnosis only, an in-memory copy with prefix declarations prepended
-parsed for manufacturing and finance; quality still failed until the split
-token was repaired in memory. This diagnostic did not validate the original
-files and initially contradicted the domain README's parse-clean claim.
-The files were subsequently corrected and rechecked as described below.
-Before a reasoner evaluation, test their import closure.
-
-**Targeted syntax corrections:**
-
-- In each of the three files, moved the existing `owl:` prefix declaration
-  before its first use, keeping the namespace IRI unchanged.
-- In `quality.ttl`, replaced the split `owl:Re` / `striction`
-  token with `owl:Restriction` on one line. The neighboring restrictions
-  support this intended spelling.
-- Preserved ontology and version IRIs, imports, and all other statements.
-  These are serialization repairs, not changes to the intended model. Their
-  necessity does not establish that the model is otherwise logically or
-  semantically correct.
-
-On 2026-12-25, RDFLib 7.6.0 was rerun on unchanged files and on separate
-in-memory diagnostic copies. The original files each failed at line 2 with
-an unbound `owl:` prefix. Moving that declaration in memory produced 260
-triples for manufacturing and 256 for finance. Quality still failed at the
-split restriction; repairing that token as well produced 211 triples. The
-manufacturing and finance graphs from the moved-prefix copies were
-isomorphic to copies with the prefix additionally declared at the start.
-These results are individual Turtle parsing results, not validation of the
-source files, imports, OWL profiles, consistency, or domain semantics.
-
-After correction, on 2026-12-25, RDFLib 7.6.0 parsed each on-disk file
-individually: manufacturing **passed** with 260 triples, quality **passed**
-with 211, and finance **passed** with 256. Each graph was isomorphic to its
-original source with only the diagnosed corrections applied in memory; the
-ontology declarations, version IRIs, and import statements also matched.
-This confirms individual Turtle parsing, not import resolution, OWL profile
-conformance, logical consistency, or domain correctness.
-
-The [domain README](../../../Manufacturing-Domain-Module/README.md) specifies
-`mfg.ttl` as the entry point; it imports quality and finance, while finance
-imports manufacturing. Resolve the cyclic closure using
-[catalog-v001.xml](../../../Manufacturing-Domain-Module/catalog-v001.xml).
-The catalog lists the expected IRIs. ROBOT's permissive offline resolution
-was subsequently tested as recorded below; strict loading failed. ROBOT
-documents that a missing catalog can cause loading to continue
-without it; the proposed runner must explicitly check the catalog and resolved
-closure, and prevent network fallback rather than relying on `--catalog`
-alone. See [ROBOT global options](https://robot.obolibrary.org/global#xml-catalogs).
-
-**Static local-closure check, 2026-12-25:** Using Python's XML parser and
-RDFLib 7.6.0, a local-only traversal from the manufacturing IRI followed
-each `owl:imports` declaration through the catalog, tracked visited IRIs to
-terminate the cycle, parsed each target, and checked that its ontology IRI
-matched the catalog entry. It reached exactly manufacturing, quality, and
-finance: manufacturing imports quality and finance; finance imports
-manufacturing; quality declares no imports. The merged RDF graph contained
-727 triples. This checks the recorded catalog entries and local files; it is
-not an OWLAPI or ROBOT import-resolution test.
-
-The SHA-256 fingerprints of the checked inputs were:
-
-| Input | SHA-256 |
-| --- | --- |
-| `mfg.ttl` | `3f4e31bcf1d1b3db84b566d9047ae625ec5ddfebb27b30dc47a03e692817250c` |
-| `quality.ttl` | `8a17dd5b1c925f85c35bf3bbc5b92fe6a2954004b0c6176b21ef735e5c3d08c3` |
-| `finance.ttl` | `b053b8ea4fe34c4f84ab6f6f3a744dfa488d85db6db56eebf0892db60227df8f` |
-| `catalog-v001.xml` | `b5b8b95da3053dac9e9b56c8b44b9800f666fa68086abfcabecc033352cad4bb` |
-
-**Profile and reasoner assessment:** The intended source axioms include
-cardinality and universal restrictions, and quality includes a union. These
-are outside OWL 2 EL and OWL 2 QL, so ELK alone and a QL-only validator are
-not sufficient for the full intended closure. The files describe an OWL DL
-design, but the permissively loaded closure failed all four profile checks in
-the controlled evaluation below. Do not weaken axioms to obtain a pass.
-Do not select ELK for this closure unless a separately approved EL-compatible
-module is established and checked.
-
-The checked closure also has nine data-property ranges using `xsd:date`
-(three manufacturing, five quality, one finance). `xsd:date` is not listed
-in the [OWL 2 datatype map](https://www.w3.org/TR/owl2-syntax/#Datatype_Maps);
-the pinned validator reported all nine ranges as undeclared datatypes. The
-graph also has three `xsd:date`
-annotation literals, which must be evaluated separately from logical data
-property ranges. Do not silently substitute `xsd:dateTime`: a date and a
-date-time are different representations, so any remedy needs a semantic and
-mapping review. Detailed profile and diagnostic reasoning results follow.
-
-The [ROBOT documentation](https://robot.obolibrary.org/reason) describes
-reasoning as checking consistency and unsatisfiable classes before
-classification. Verify this behavior with the pinned reasoner and actual
-closure; a successful logical check does not prove source-system correctness,
-intended business meaning, data completeness, or Ontop support. OWL's
-open-world semantics also mean cardinality axioms do not replace SHACL
-missing-value checks.
-
-**Proposed acceptance fixtures:** use separate synthetic inputs to demonstrate
-(1) a consistent ontology with satisfiable named classes passes; (2) a named
-class constrained below two disjoint classes is reported unsatisfiable even
-when the ontology has no instance of it; and (3) an individual asserted in
-two disjoint classes makes the ontology inconsistent. Also assert failure for
-a profile violation, a missing import, a missing tool, and a timeout. Capture
-the offending class or individual where reported. Use expected-inference
-tests to identify unintended domain/range classifications; consistency alone
-cannot identify them.
-
-**Earlier environment check:** `robot` and `java` were not on this WSL environment's PATH,
-and no ROBOT-named file was found within three levels of `~/tools`. An
-existing local Temurin JRE 17.0.20.1 was executable by absolute path; it is
-Linux evidence, not a Windows installation. No dependencies were installed.
-ROBOT documents Java 11 or later and offers a JAR and Windows batch launcher;
-production must pin and verify approved Windows Java, ROBOT, reasoner, Python,
-and PowerShell versions. See [ROBOT installation](https://robot.obolibrary.org/).
-On the earlier follow-up check, no ROBOT or reasoner JAR was found in the repository
-locations inspected or within five levels of `~/tools`, `~/.m2/repository`,
-`/usr/share/java`, or `/opt` where present. This bounded search does not
-prove that no installation existed elsewhere. A separate pinned evaluation
-distribution was subsequently downloaded as recorded below; it was not
-integrated into the repository or production environment.
-
-#### Controlled ROBOT and HermiT evaluation: 2026-12-26
-
-**Scope and environment.** This was a non-production Linux/WSL evaluation,
-not an automated gate. The source ontologies and catalog were not changed.
-ROBOT was downloaded from the
-[official v1.9.11 release](https://github.com/ontodev/robot/releases/tag/v1.9.11)
-into a separate session directory; its published SHA-256 matched the
-download. The user's authorization covered the evaluation download, not
-organizational approval of this version for production. The bundled
-`pom.properties` identify ROBOT 1.9.11, OWLAPI 4.5.29, and HermiT 1.4.5.456.
-The existing Java runtime was Eclipse Adoptium Temurin 17.0.20.1+1. These
-are Linux results, not Windows compatibility or performance evidence.
-
-Every ontology load and reasoner run below used a separate Linux user and
-network namespace with no network route, a 120-second timeout, and outputs
-outside the repository. This isolates network access and evaluation artifacts;
-it is not a full filesystem or process sandbox. No ERP, production
-configuration, or knowledge-loop integration was changed.
-
-| Input or report | SHA-256 |
-| --- | --- |
-| ROBOT 1.9.11 `robot.jar` | `53cd275c8e4c0dad1fc2c1c34174876795cd7d6b6926e1444adcbb0cb3c7ab26` |
-| Java launcher executable only | `f5aed21d3a0b0f4b05d3a3f9fe71263916d5bc0d47b53aa52a3340b90f0b4805` |
-| DL report | `42b29d9671b81fdb630f5dba34f5258363a2bdae284378ad9906cf06100a8322` |
-| EL report | `c205f98a43c9bf88ff04c4a15c1889e9a1f6f7c280d9559a4f79a898fba0c729` |
-| QL report | `ca498c832902bc7fc718a2909c09bb5f3e64c2ef9c752bfddd9a862b92fe5e17` |
-| RL report | `ee9310a765f9484abf93f87792eaa33c429e04200e95305b7151dfc5b04abd66` |
-| Evaluation reproduction script | `0e24d9bdf74a94b08133afd2d964d50898ff5c65bc1fa539523ef68b290cfe85` |
-
-The ontology and catalog fingerprints remain those in the preceding table.
-The Java executable hash is not a fingerprint of its entire runtime.
-The reports, logs, synthetic fixtures, and reproduction script were stored
-in the session evaluation directory identified in the commands below; that
-directory is not a repository or permanent governance registry.
-
-**Load and profile results.**
-
-| Check | Exit | Observation |
-| --- | ---: | --- |
-| Strict catalog load and merge | 1 | OWLAPI strict parsing failed while loading the imports, with implicit-type warnings and an entity-not-properly-recognized error. Root cause and a semantics-preserving remedy require further investigation. |
-| Permissive catalog load and merge | 0 | All three catalog targets loaded without network access. The merged output contained all 17 source-declared classes, 25 object properties, and 52 data properties. All 99 class-linked cardinality and universal-restriction signatures matched after cardinality literals were normalized by numeric value; this is not a complete axiom-equivalence proof. |
-| Missing-import negative test | 1 | Removing the quality target from a separate fixture copy caused an explicit missing-import error. |
-| DL profile | 1 | 28 reported violations: 15 undeclared annotation-property occurrences, nine undeclared `xsd:date` data ranges, and four undeclared-class occurrences. |
-| EL, QL, RL profiles | 1 each | The reports listed 137, 184, and 106 violations respectively, including profile-incompatible expressions and the DL-related issues. |
-
-The strict failure must not be hidden by the permissive success. The
-permissive merge retained the inspected signatures but OWLAPI reserialized
-cardinality values from `xsd:integer` to `xsd:nonNegativeInteger`; RDF graph
-identity was not established. The missing-import check and namespace prevent
-silent remote retrieval for this experiment, not necessarily in a future
-Windows runner.
-
-The DL report identified `dcterms:created`, `creator`, `description`,
-`license`, and `title` as undeclared annotation properties in each ontology.
-The four undeclared-class occurrences reference `mfg:ProductionEvent`,
-`mfg:Item`, and `mfg:WorkOrder` from quality, which declares no manufacturing
-import. This is a report about the modules and their respective import
-closures; adding declarations or an import requires architectural review,
-not an automatic repair.
-
-The nine flagged `xsd:date` ranges are `mfg:bomEffectiveDate`,
-`mfg:plannedStartDate`, `mfg:plannedEndDate`, `quality:inspectionDate`,
-`quality:caTargetDate`, `quality:caCompletedDate`, `quality:ncrRaisedDate`,
-`quality:ncrClosedDate`, and `finance:valuationDate`. The three
-`dcterms:created` date literals are annotations; the DL report listed their
-annotation properties, not separate datatype violations for those literals.
-Do not treat changing date-only values to date-times as semantics-preserving.
-
-**HermiT results.** The permissively loaded original entry point and the
-separately merged closure each returned exit 0. ROBOT logged checks for
-inconsistency and unsatisfiable classes and reported neither; the merged
-run logged 407 input axioms. This is an exploratory observation on a
-non-DL, non-strictly-loaded ontology, **not an OWL 2 DL consistency or
-publication approval**. The ontologies contain no production ERP instance
-data, and this result establishes neither data quality nor Ontop support.
-
-Independent synthetic fixtures established the following behavior for this
-pinned toolchain:
-
-| Fixture | DL exit | HermiT exit | Observation |
-| --- | ---: | ---: | --- |
-| Consistent class and individual | 0 | 0 | ROBOT also emitted reference warnings; this is not a warning-free gate. |
-| Uninstantiated named class below two disjoint classes | 0 | 1 | Reported `https://example.org/robot-eval#Impossible` unsatisfiable. |
-| Individual in two disjoint classes | 0 | 1 | Reported an inconsistent ontology. |
-| `xsd:date` data range and asserted date literal | 1 | 0 | DL reported both range and assertion datatype violations; HermiT accepted this small fixture. Success does not establish correct handling of all date values or datatype semantics. |
-| Unsatisfiable named class in a separately cataloged import | Not run | 1 | HermiT reported `https://example.org/import-fixture#Impossible`, confirming imported-class checking in this fixture. |
-
-**Exact evaluation commands.** Run from the repository root. `$EVAL` is the
-session directory and `$JAVA` is the existing runtime shown below. The
-individual commands were run through the reproduction script with stdout
-and stderr redirected to `$EVAL/<check>.log`; the exit codes are recorded
-above. Commands run under `unshare` require Linux user and network namespace
-support. The synthetic input files and their fingerprints are listed below.
-
-```bash
-EVAL=/home/clovi/.copilot/session-state/5c2eaf74-a1f9-4e46-b708-031a95fe1325/files/robot-eval-1.9.11
-JAVA=/home/clovi/tools/jdk-17.0.20.1+1-jre/bin/java
-mkdir -p "$EVAL"
-curl --fail --location --silent --show-error --output "$EVAL/robot.jar" https://github.com/ontodev/robot/releases/download/v1.9.11/robot.jar
-printf '%s  %s\n' '53cd275c8e4c0dad1fc2c1c34174876795cd7d6b6926e1444adcbb0cb3c7ab26' "$EVAL/robot.jar" | sha256sum --check
-"$JAVA" -version
-unshare --user --map-root-user --net "$JAVA" -jar "$EVAL/robot.jar" --version
-sha256sum "$EVAL/robot.jar" "$JAVA" Manufacturing-Domain-Module/{mfg.ttl,quality.ttl,finance.ttl,catalog-v001.xml} "$EVAL"/fixture-{consistent,unsatisfiable,inconsistent,date}.ttl
-
-unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" merge --strict --catalog Manufacturing-Domain-Module/catalog-v001.xml --input Manufacturing-Domain-Module/mfg.ttl --collapse-import-closure true --output "$EVAL/strict-merged.owl" -vv
-unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" merge --catalog Manufacturing-Domain-Module/catalog-v001.xml --input Manufacturing-Domain-Module/mfg.ttl --collapse-import-closure true --output "$EVAL/merged.owl" -vv
-for profile in DL EL QL RL; do
-  unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" validate-profile --catalog Manufacturing-Domain-Module/catalog-v001.xml --input Manufacturing-Domain-Module/mfg.ttl --profile "$profile" --output "$EVAL/profile-$profile.txt"
-done
-unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" reason --catalog Manufacturing-Domain-Module/catalog-v001.xml --input Manufacturing-Domain-Module/mfg.ttl --reasoner HermiT --output "$EVAL/reasoned.owl" -vv
-unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" reason --input "$EVAL/merged.owl" --reasoner HermiT --output "$EVAL/merged-reasoned.owl" -vv
-for fixture in consistent unsatisfiable inconsistent date; do
-  unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" validate-profile --input "$EVAL/fixture-$fixture.ttl" --profile DL --output "$EVAL/fixture-$fixture-profile.txt"
-  unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" reason --input "$EVAL/fixture-$fixture.ttl" --reasoner HermiT --output "$EVAL/fixture-$fixture-reasoned.owl" -vv
-done
-mkdir -p "$EVAL/missing-import"
-cp Manufacturing-Domain-Module/mfg.ttl Manufacturing-Domain-Module/finance.ttl Manufacturing-Domain-Module/catalog-v001.xml "$EVAL/missing-import/"
-unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" merge --catalog "$EVAL/missing-import/catalog-v001.xml" --input "$EVAL/missing-import/mfg.ttl" --collapse-import-closure true --output "$EVAL/missing-import-result.owl"
-unshare --user --map-root-user --net timeout 120s "$JAVA" -jar "$EVAL/robot.jar" reason --catalog "$EVAL/import-fixture/catalog-v001.xml" --input "$EVAL/import-fixture/entry.ttl" --reasoner HermiT --output "$EVAL/import-fixture-reasoned.owl" -vv
-```
-
-For the missing-import test, the original catalog, manufacturing, and
-finance files were copied unchanged to `$EVAL/missing-import/`, with quality
-deliberately absent. The independent synthetic fixtures have these SHA-256
-fingerprints:
-
-| Fixture | SHA-256 |
-| --- | --- |
-| `fixture-consistent.ttl` | `4f07f6090bd1ae2378b0e86a01b7f5a07b6e6fb867397796973fe45694301227` |
-| `fixture-unsatisfiable.ttl` | `73dcee5d337cc0cd0fa542ae258130eddefeaf3cbfa27585acd2b5628f0a2435` |
-| `fixture-inconsistent.ttl` | `92b66a5eab5a2da478c2d5e3b93df26130df45a74017209c008f8fab6808dad0` |
-| `fixture-date.ttl` | `6cd63e0c4ccaf14f183f0d6888c7e453143b76b9169d62391032e342f568f9c9` |
-| `import-fixture/entry.ttl` | `d7913046d5313da746cb3d38a55c49ba9fa61cd43aed5ca4397f916b0f0f6459` |
-| `import-fixture/imported.ttl` | `a0ea12aafa95e5d1d93f2d7ebec5124e78f7feb20bbf4198e31662a7277c2907` |
-| `import-fixture/catalog-v001.xml` | `b41335c289f289ac9750fe265f6bea46e9f2f887ba9acd379ee0ccf808a9f6af` |
-
-**Architectural review required:** investigate strict parsing; determine how
-to handle `xsd:date` without changing source meaning; review the annotation
-declarations and quality-to-manufacturing references; then re-run profile
-and logical checks on the approved closure. A successful Linux experiment
-does not authorize Windows deployment, ontology changes, or gate integration.
-
-The unified manufacturing ontology also declares a planning import; its local
-resolution must be verified rather than assumed.
-
-The other selected files sampled in this inspection parsed individually with
-RDFLib; that is syntax evidence only, not profile, import-closure, or
-consistency evidence. The earlier evaluation did not run ROBOT or a reasoner;
-the later controlled evaluation below did. Preserve generated artifacts and fix any discovered issue in its
-reviewed source or generator, not by silently changing the ontology to pass.
+**Approved POC canonical-input decision:** validation must identify and verify the
+version-controlled source and complete local import closure before using its
+results. Independently reported integrity, import, axiom/annotation
+preservation, profile, and logical checks must all meet the approved contract;
+an incomplete prerequisite blocks approval rather than becoming a pass.
+Diagnostic candidate copies cannot establish canonical compliance. This
+POC implementation and its evidence mechanism remain to be verified; Windows
+compatibility and production integration are not authorized by this decision.
 
 ### Proposed failure propagation
 
 1. Resolve the declared, versioned import closure with approved local
    catalogs; fail on missing inputs, unresolved imports, syntax errors, or
-   artifact fingerprint changes. Do not silently fetch substitutes.
+   artifact fingerprint changes. Establish that the validator consumed the
+   expected axioms and annotations without silent loss or alteration. Do not
+   silently fetch substitutes.
 2. Check the selected profile and reasoner compatibility. Run a logical
    consistency and named-class satisfiability check using the selected
    reasoner. Missing tools, unsupported axioms, timeouts, profile violations,
-   inconsistency, and unexpected unsatisfiable classes are failures, not passes.
+   inconsistency, and unsatisfiable named classes other than `owl:Nothing` are
+   failures, not passes.
    Record unexpected inferred types with separate expected-inference tests.
 3. Run applicable SHACL, mapping/parity, and competency tests separately.
    Fixtures must assert expected outcomes, including negative and unknown

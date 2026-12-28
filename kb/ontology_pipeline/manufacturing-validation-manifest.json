@@ -1,0 +1,25 @@
+{
+  "scope": "canonical",
+  "entrypoint": "https://purl.org/wmthompson/mfg",
+  "catalog": {
+    "path": "catalog-v001.xml",
+    "sha256": "b5b8b95da3053dac9e9b56c8b44b9800f666fa68086abfcabecc033352cad4bb"
+  },
+  "ontologies": [
+    {
+      "iri": "https://purl.org/wmthompson/mfg",
+      "path": "mfg.ttl",
+      "sha256": "3f4e31bcf1d1b3db84b566d9047ae625ec5ddfebb27b30dc47a03e692817250c"
+    },
+    {
+      "iri": "https://purl.org/wmthompson/quality",
+      "path": "quality.ttl",
+      "sha256": "694be4b1f769d6301394eb744509bebac64e033af35da8c37ed3070abd446be4"
+    },
+    {
+      "iri": "https://purl.org/wmthompson/finance",
+      "path": "finance.ttl",
+      "sha256": "b053b8ea4fe34c4f84ab6f6f3a744dfa488d85db6db56eebf0892db60227df8f"
+    }
+  ]
+}

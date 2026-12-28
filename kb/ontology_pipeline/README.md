@@ -19,6 +19,112 @@ only the three fixed SQLMesh development metadata views. It refuses unexpected
 catalogs and catalog/DDL foreign-key drift. The checks cannot authenticate a
 deliberately forged local SQLMesh database.
 
+## Standalone canonical-validation POC
+
+`canonical_validation.py` is an isolated Linux POC, not part of publication,
+the knowledge loop, or Librarian. It checks input fingerprints, the local import
+closure, preservation in the actual OWLAPI model, OWL 2 DL, and HermiT
+consistency and named-class satisfiability. Reports distinguish `PASS`, `FAIL`,
+`BLOCKED`, and `NOT_RUN`; a zero exit is reserved for a passing input labeled
+as fixture scope, not publication approval. The POC does not authenticate that
+the label describes a synthetic input.
+An explicitly `projection`-scoped manifest reports projection gate outcomes
+separately. With `--projection-source`, an independent recipe checker compares
+the canonical closure and the exact projected snapshot against the supported
+date-omission recipe and verifies the candidate's evidence. It records
+preserved, added and omitted axioms, and binds that snapshot to the OWL
+observer. Without the option, reasoning is diagnostic and lineage is
+`BLOCKED`. The overall projection result remains `BLOCKED`: the POC cannot
+independently authenticate approval of the exact source baseline and recipe,
+or prove which generator actually ran. A projection pass is not canonical
+validation.
+
+The POC requires Python/RDFLib, Linux `unshare` with user and network namespace
+support, a local Java runtime, ROBOT 1.9.11, and Eclipse ECJ 3.40.0. It checks
+the ROBOT and ECJ JARs against the SHA-256 values pinned in the implementation
+and records the Java binary hash and version. JARs are not downloaded or
+installed by the runner. Set `JAVA`, `ROBOT_JAR`, and `ECJ_JAR` to the
+corresponding local files and run from the repository root:
+
+```sh
+python kb/ontology_pipeline/canonical_validation.py \
+  --manifest kb/ontology_pipeline/manufacturing-validation-manifest.json \
+  --root Manufacturing-Domain-Module \
+  --java "$JAVA" --robot "$ROBOT_JAR" --ecj "$ECJ_JAR" \
+  > /tmp/corpus-canonical-validation.json
+```
+
+The manifest is an experimental fingerprint baseline, not evidence of an
+approved release or source revision. The POC cannot independently verify
+manifest approval, so `canonical` scope remains overall `BLOCKED` even if all
+implemented checks pass. The current manufacturing input blocks earlier:
+the OWL 2 DL profile gate fails. The preservation observer maps every source
+triple in the manufacturing closure to an explicitly supported ontology
+header, annotation, axiom, or expression and compares the resulting OWL
+axiom sets, ontology annotations, version IRIs, and imports to the same
+loaded OWLAPI model used for profile checking. It includes the source RDF
+inventory and the loaded OWL inventory in its JSON report. It supports the
+canonical modules' cardinality and universal restrictions, ranges, and named
+union members, not arbitrary OWL; unknown or unconsumed structures block.
+Cardinality literals are interpreted as nonnegative integer values, with the
+original literal retained in the source inventory. A plain RDF literal is
+interpreted as an `xsd:string`. Profile and reasoner results cannot pass a
+failed preservation check. These comparisons do not establish source
+authority, the correctness of the input model, or a general OWL parser proof.
+
+The separate `evaluate_reasoning_projection.py` writes only to a new directory
+outside the repository. Its default experiment omits nine date-range axioms;
+`--declarations-only` instead retains them for review. The evidence records
+only declarations actually added to each module and the generator's
+self-reported fingerprint and parameters. Old evidence without those fields
+is rejected by the independent checker; regenerate a candidate rather than
+altering old evidence. Neither candidate changes or validates the canonical
+ontology. See the [Framework 1041
+evaluation](../../chapters/ch06/mrp/Corpus-Framework%201041%20-%20ROBOT%20for%20the%20Corpus%20Semantic%20Compiler%20%28md%29.md)
+for commands, exact limitations, and evidence.
+
+For a fresh projection, create `PROJECTION` as a **nonexistent** directory
+outside the repository and keep `PROJECTION_MANIFEST` outside that directory:
+
+```sh
+python kb/ontology_pipeline/evaluate_reasoning_projection.py \
+  --root Manufacturing-Domain-Module --output "$PROJECTION"
+python - "$PROJECTION" "$PROJECTION_MANIFEST" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+root, output = map(Path, sys.argv[1:])
+manifest = json.loads(Path("kb/ontology_pipeline/manufacturing-validation-manifest.json").read_text())
+manifest["scope"] = "projection"
+for item in [manifest["catalog"], *manifest["ontologies"]]:
+    item["sha256"] = hashlib.sha256((root / item["path"]).read_bytes()).hexdigest()
+output.write_text(json.dumps(manifest, indent=2) + "\n")
+PY
+python kb/ontology_pipeline/canonical_validation.py \
+  --manifest "$PROJECTION_MANIFEST" --root "$PROJECTION" \
+  --projection-source Manufacturing-Domain-Module \
+  --java "$JAVA" --robot "$ROBOT_JAR" --ecj "$ECJ_JAR"
+```
+
+Inspect the JSON `lineage.checks` when present, or `lineage.status` if
+verification could not start, and all five gate statuses. Exit 1 and
+overall `BLOCKED` are expected even when technical checks pass: the
+experimental pinned baseline is not an authenticated approval record. The
+checker requires the exact pinned recipe and catalog and fails closed on
+unexpected graph or evidence changes. It assumes a trusted local host and
+filesystem; pre/post hashes are not a defense against a malicious process that
+changes and restores files during observation. The observer uses OWLAPI/HermiT
+from the pinned ROBOT distribution, not the ROBOT CLI.
+
+To run the POC's real-backend fixtures, set `CORPUS_POC_JAVA`,
+`CORPUS_POC_ROBOT`, and `CORPUS_POC_ECJ` to those local files, then run:
+
+```sh
+python -m pytest -q kb/ontology_pipeline/test_canonical_validation.py
+```
+
+Backend-dependent fixtures are explicitly skipped if those variables are not
+set; a skipped test is not evidence that a gate passed.
+
 ## Build and inspect
 
 Install the [root requirements](../../requirements.txt) into
