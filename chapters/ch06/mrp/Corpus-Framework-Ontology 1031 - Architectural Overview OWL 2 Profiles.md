@@ -1,5 +1,7 @@
 Here is a ~6-page architectural reference tailored directly to your Corpus semantic layer, ontology pipeline, and the 2026-12-26 ROBOT/HermiT evaluation findings. It maps OWL 2 profiles (EL, QL, RL, DL, Full) onto your exact separation of concerns—structural catalog (erp-schema.ttl), Ontology Mosaic (work-order-mosaic.ttl), domain modules (mfg.ttl, quality.ttl, finance.ttl), Ontop OBDA mappings, and CI/CD governance gates—while addressing the specific profile and tooling blockers identified in your repository. [1]
 
+removed colon from file name
+
 1. Architectural Baseline: OWL 2 Profiles in the Corpus Semantic Layer
 
 In the Corpus architecture, an ontology is not a single monolithic graph. Instead, it is partitioned across distinct semantic boundaries, each serving a different computational engine and governance posture: [1]
