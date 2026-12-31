@@ -3,7 +3,7 @@
 *Compiled: December 25, 2026*  
 *Context: Integration notes for Semantic Layer First / Ontop OBDA / ERP Knowledge Graph workflows*
 
----
+--- --
 
 ## 1\. Overview & Primary Sources
 
