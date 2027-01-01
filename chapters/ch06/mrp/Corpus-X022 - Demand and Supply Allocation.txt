@@ -1,0 +1,7 @@
+clovi@DESKTOP-EGP0G5U:~/projects/knowledge-graphs-and-llms-in-action$ /home/clovi/projects/knowledge-graphs-and-llms-in-action/.venv/bin/python '/home/clovi/projects/knowledge-graphs-and-llms-in-action/chapters/ch06/mrp/Corpus-X021 - Demand and Supply Allocation.py'
+{'order': 'ord-001', 'source': 'ON_HAND', 'quantity': 3, 'desired_date': datetime.date(2026, 11, 15), 'available_date': datetime.date(1, 1, 1), 'on_time': True}
+{'order': 'ord-001', 'source': 'WO-001', 'quantity': 15, 'desired_date': datetime.date(2026, 11, 15), 'available_date': datetime.date(2026, 11, 10), 'on_time': True}
+{'order': 'ord-001', 'source': 'WO-002', 'quantity': 2, 'desired_date': datetime.date(2026, 11, 15), 'available_date': datetime.date(2026, 12, 4), 'on_time': False}
+{'order': 'ord-002', 'source': 'WO-002', 'quantity': 3, 'desired_date': datetime.date(2026, 11, 30), 'available_date': datetime.date(2026, 12, 4), 'on_time': False}
+{'order': 'ord-002', 'source': 'WO-003', 'quantity': 7, 'desired_date': datetime.date(2026, 11, 30), 'available_date': datetime.date(2026, 12, 27), 'on_time': False}
+{'order': 'ord-003', 'source': 'WO-003', 'quantity': 4, 'desired_date': datetime.date(2026, 12, 22), 'available_date': datetime.date(2026, 12, 27), 'on_time': False}														|	 5
