@@ -462,6 +462,10 @@ authorized by this proposal.
 
 ## Registry and validation scope
 
+The proposed [module identity and manifest contract](./Corpus-Module-Identity-and-Manifest-Contract.md)
+describes how versioned structural and semantic evidence could be linked
+without replacing the existing query identifiers.
+
 Maintain unique module-level dataset/query identifiers. The current registry
 identifies checked-in source SQL by module and source identity; selected
 prepared SQL/SPARQL template identifiers include their artifact fingerprints.
